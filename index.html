@@ -1,0 +1,3261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DentoSpark</title>
+<meta name="claude:search" content="DentoSpark is a dental web app with two modes: a peer second-opinion tool where dentists enter an anonymous case, get a rule-based triage priority, compare treatment protocols and produce a shareable case card; and a student study hub with flip flashcards and three arcade-style mini-games (tooth tap, diagnosis detective, instrument match) with XP, streaks and badges. Cream and blush surfaces, deep plum text, champagne gold and aqua accents.">
+<meta name="theme-color" content="#4A1942">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DentoSpark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234A1942'/%3E%3Cpath d='M32 13c-6 0-10 3-13 3-5 0-8 4-8 9 0 7 3 12 5 19 1 5 3 13 7 13 3 0 4-6 6-11 1-2 2-2 3-2s2 0 3 2c2 5 3 11 6 11 4 0 6-8 7-13 2-7 5-12 5-19 0-5-3-9-8-9-3 0-7-3-13-3Z' fill='%23FCF9F2'/%3E%3Cpath d='M50 6l1.6 3.4L55 11l-3.4 1.6L50 16l-1.6-3.4L45 11l3.4-1.6z' fill='%23D4AF6A'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/nunito-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  :root { color-scheme: light; }
+  body { background: #FCF9F2; color: #4A1942; font-family: 'Plus Jakarta Sans', sans-serif; }
+  .font-display, h1, h2, h3, h4 { font-family: 'Nunito', sans-serif; }
+  [hidden] { display: none !important; }
+  button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid #12B5C9; outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: not-allowed; transform: none !important; }
+  .btn-tactile, .btn, .btn-aqua, .btn-plum, .btn-gold, .btn-ghost, .chip, .opt { transition: transform .15s cubic-bezier(.34,1.56,.64,1), box-shadow .15s ease, background-color .15s, border-color .15s; }
+  :is(.btn-tactile, .btn, .btn-aqua, .btn-plum, .btn-gold, .btn-ghost, .chip, .opt):hover:not(:disabled) { transform: translateY(-2px); }
+  :is(.btn-tactile, .btn, .btn-aqua, .btn-plum, .btn-gold, .btn-ghost, .chip, .opt):active:not(:disabled) { transform: translateY(2px); box-shadow: none !important; }
+  .persp { perspective: 1200px; }
+  .flip { transition: transform .55s cubic-bezier(.34,1.56,.64,1); transform-style: preserve-3d; }
+  .flip.is-flipped { transform: rotateY(180deg); }
+  .face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .face-back { transform: rotateY(180deg); }
+  @keyframes popBounce { 0% { transform: scale(.92) } 55% { transform: scale(1.06) } 100% { transform: scale(1) } }
+  @keyframes wobble { 0%,100% { transform: translateX(0) } 20% { transform: translateX(-7px) rotate(-1.5deg) } 40% { transform: translateX(7px) rotate(1.5deg) } 60% { transform: translateX(-5px) } 80% { transform: translateX(5px) } }
+  @keyframes floatUp { 0% { opacity: 0; transform: translate(-50%,8px) scale(.7) } 20% { opacity: 1; transform: translate(-50%,-6px) scale(1.12) } 80% { opacity: 1; transform: translate(-50%,-34px) scale(1) } 100% { opacity: 0; transform: translate(-50%,-50px) scale(.9) } }
+  @keyframes shimmer { 0% { background-position: 0% 50% } 50% { background-position: 100% 50% } 100% { background-position: 0% 50% } }
+  .animate-pop { animation: popBounce .36s cubic-bezier(.34,1.56,.64,1); }
+  .animate-shake { animation: wobble .4s ease-in-out; }
+  .xp-burst { position: fixed; z-index: 70; pointer-events: none; white-space: nowrap; animation: floatUp 1.15s cubic-bezier(.22,1,.36,1) forwards; }
+  .shimmer { background: linear-gradient(90deg,#12B5C9,#D4AF6A,#12B5C9); background-size: 200% 200%; animation: shimmer 3s ease infinite; }
+  .tooth { cursor: pointer; transition: transform .18s cubic-bezier(.34,1.56,.64,1), filter .18s; transform-box: fill-box; transform-origin: center; }
+  .tooth:hover { transform: scale(1.12); filter: drop-shadow(0 4px 8px rgba(18,181,201,.45)); }
+  .tooth:active { transform: scale(.94); }
+  .tooth:focus { outline: none; }
+  .tooth:focus-visible .tooth-shape { stroke: #12B5C9; stroke-width: 4; }
+  .tooth-shape { transition: fill .2s; }
+  .hide-labels .tooth-label { display: none; }
+  .scroll-x { overflow-x: auto; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print {
+    body * { visibility: hidden; }
+    #case-card, #case-card * { visibility: visible; }
+    #case-card { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; border: 1.5px solid #4A1942 !important; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-gold/30">
+
+<canvas id="confetti" class="fixed inset-0 z-[60] pointer-events-none" aria-hidden="true"></canvas>
+<div id="toasts" class="fixed bottom-4 right-4 left-4 sm:left-auto z-[70] flex flex-col items-end gap-2 pointer-events-none" aria-live="polite"></div>
+
+<!-- ============ HEADER ============ -->
+<header class="no-print sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-sandDark">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+    <div class="flex items-center gap-3 w-full md:w-auto">
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-aqua to-aquaDark flex items-center justify-center text-white shadow-tactileAqua shrink-0">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3c-2.5 0-4.2 1.2-5.5 1.2C4.6 4.2 3.5 5.6 3.5 7.7c0 2.6 1.3 4.8 2 7.5.5 2 1.1 5.3 2.7 5.3 1.3 0 1.6-2.5 2.3-4.3.3-.8 1-.8 1.5-.8s1.2 0 1.5.8c.7 1.8 1 4.3 2.3 4.3 1.6 0 2.2-3.3 2.7-5.3.7-2.7 2-4.9 2-7.5 0-2.1-1.1-3.5-3-3.5-1.3 0-3-1.2-5.5-1.2Z"/>
+          <path d="M18 2l.6 1.4L20 4l-1.4.6L18 6l-.6-1.4L16 4l1.4-.6L18 2z" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="font-display font-black text-xl tracking-tight text-ink">DentoSpark</span>
+          <span class="pill bg-gold/25 text-ink">MVP v1.0</span>
+        </div>
+        <p class="text-xs text-inkMuted font-medium">Peer case triage &amp; interactive dental learning</p>
+      </div>
+      <button data-action="sound" class="md:hidden ml-auto btn-tactile w-11 h-11 rounded-2xl border-2 border-sandDark bg-white text-lg" aria-label="Toggle sound effects"><span class="sound-icon">🔊</span></button>
+    </div>
+    <div class="flex items-center gap-2 w-full md:w-auto">
+      <nav class="bg-sand p-1.5 rounded-full border border-sandDark flex items-center gap-1 shadow-inner flex-1 md:flex-initial" aria-label="App mode">
+        <button data-action="mode" data-mode="dentist" id="mode-dentist" class="flex-1 md:flex-initial px-4 py-2 min-h-[44px] rounded-full font-display font-extrabold text-sm transition-all flex items-center justify-center gap-2">🩺 <span>Second Opinion</span></button>
+        <button data-action="mode" data-mode="student" id="mode-student" class="flex-1 md:flex-initial px-4 py-2 min-h-[44px] rounded-full font-display font-extrabold text-sm transition-all flex items-center justify-center gap-2">🎓 <span>Study Hub</span></button>
+      </nav>
+      <button id="install-btn" hidden class="btn-tactile inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-2xl bg-gold text-ink text-xs font-display font-extrabold shadow-tactileGold" aria-label="Install DentoSpark app">⬇ Install</button>
+      <button data-action="sound" class="hidden md:inline-flex btn-tactile items-center gap-1.5 px-3.5 min-h-[44px] rounded-2xl border-2 border-sandDark bg-white text-xs font-display font-extrabold" aria-label="Toggle sound effects"><span class="sound-icon">🔊</span><span class="sound-label">SFX on</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+<!-- =====================================================================
+     MODULE A — DENTIST SECOND-OPINION & CASE CONSULTATION
+     ===================================================================== -->
+<section id="module-dentist" class="space-y-6">
+
+  <div class="no-print bg-sand border-2 border-gold/60 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-bubbly">
+    <div class="flex items-start gap-3.5">
+      <div class="w-10 h-10 rounded-2xl bg-gold/25 flex items-center justify-center shrink-0 text-xl">🛡️</div>
+      <div>
+        <h2 class="font-display font-extrabold text-base text-ink">For licensed dentists &amp; dental students only</h2>
+        <p class="text-sm text-inkMuted leading-relaxed mt-0.5">Peer-consultation and education aid, not for patient self-diagnosis. Final diagnosis and treatment rest solely with the treating licensed dentist.
+          <strong class="text-ink">Never enter patient names, birth dates, phone numbers, addresses or IDs.</strong></p>
+      </div>
+    </div>
+    <span class="pill bg-white border border-sandDark text-aquaDark shrink-0">Zero PHI · No scheduling</span>
+  </div>
+
+  <!-- Case bar -->
+  <div class="no-print flex flex-wrap items-center justify-between gap-3">
+    <div class="inline-flex items-center gap-2 bg-white px-3.5 py-2 rounded-2xl border border-sandDark shadow-bubbly">
+      <span class="text-xs font-bold text-inkMuted">Anonymous case</span>
+      <span id="case-id" class="font-mono font-bold text-sm text-aquaDark"></span>
+      <span id="case-saved" class="text-[11px] font-bold text-inkMuted"></span>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button data-action="drafts-open" class="btn-ghost">🗂️ Saved drafts <span id="draft-count" class="pill bg-sand text-ink">0</span></button>
+      <button data-action="case-new" class="btn-ghost">＋ New case</button>
+    </div>
+  </div>
+
+  <!-- Stepper -->
+  <div class="no-print card !p-3 sm:!p-4">
+    <div class="grid grid-cols-3 gap-2 sm:gap-3" role="tablist" aria-label="Case steps">
+      <button data-action="dstep" data-step="1" class="dstep-tab text-left p-3 sm:p-4 rounded-2xl border-2 transition-all">
+        <span class="eyebrow">Step 1</span>
+        <p class="font-display font-extrabold text-sm sm:text-base text-ink">Case intake</p>
+        <p class="text-xs text-inkMuted hidden sm:block">Tooth, findings, tests, imaging</p>
+      </button>
+      <button data-action="dstep" data-step="2" class="dstep-tab text-left p-3 sm:p-4 rounded-2xl border-2 transition-all">
+        <span class="eyebrow">Step 2</span>
+        <p class="font-display font-extrabold text-sm sm:text-base text-ink">Triage &amp; protocols</p>
+        <p class="text-xs text-inkMuted hidden sm:block">Priority, risk flags, comparison</p>
+      </button>
+      <button data-action="dstep" data-step="3" class="dstep-tab text-left p-3 sm:p-4 rounded-2xl border-2 transition-all">
+        <span class="eyebrow">Step 3</span>
+        <p class="font-display font-extrabold text-sm sm:text-base text-ink">Case card</p>
+        <p class="text-xs text-inkMuted hidden sm:block">One-page peer summary</p>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 1: GUIDED INTAKE (one focus at a time) -->
+  <div id="dstep-1" class="card space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-sandDark pb-4">
+      <div>
+        <p class="eyebrow" id="sub-eyebrow">Intake 1 of 4</p>
+        <h3 class="h-title" id="sub-title">Tooth &amp; patient cohort</h3>
+      </div>
+      <div class="flex gap-1.5" id="sub-dots" aria-hidden="true"></div>
+    </div>
+
+    <!-- Sub 1 -->
+    <div data-sub="1" class="space-y-5">
+      <div>
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+          <p class="eyebrow">Select the tooth (FDI shown, patient's right on your left)</p>
+          <p id="tooth-readout" class="text-sm font-bold text-aquaDark"></p>
+        </div>
+        <div id="tooth-picker" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+      <div>
+        <p class="eyebrow mb-2">Age cohort (broad band only)</p>
+        <div data-group="ageBand" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+
+    <!-- Sub 2 -->
+    <div data-sub="2" class="space-y-5" hidden>
+      <div>
+        <label for="findings" class="eyebrow block mb-2">Chief clinical findings</label>
+        <textarea id="findings" rows="4" class="field" placeholder="e.g. Lingering pain to cold for 48 h, tender on biting, deep MOD composite placed 3 years ago."></textarea>
+        <div id="phi-findings" class="mt-2"></div>
+      </div>
+      <div>
+        <p class="eyebrow mb-2">Reported symptoms <span class="normal-case font-semibold">· select all that apply</span></p>
+        <div data-group="symptoms" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+
+    <!-- Sub 3 -->
+    <div data-sub="3" class="grid grid-cols-1 md:grid-cols-2 gap-5" hidden>
+      <div><p class="eyebrow mb-2">Cold / EPT response</p><div data-group="pulp" class="grid gap-2"></div></div>
+      <div><p class="eyebrow mb-2">Percussion / palpation</p><div data-group="percussion" class="grid gap-2"></div></div>
+      <div><p class="eyebrow mb-2">Max probing depth</p><div data-group="probing" class="grid gap-2"></div></div>
+      <div><p class="eyebrow mb-2">Mobility</p><div data-group="mobility" class="grid grid-cols-2 gap-2"></div></div>
+    </div>
+
+    <!-- Sub 4 -->
+    <div data-sub="4" class="space-y-5" hidden>
+      <div>
+        <p class="eyebrow mb-2">Radiographic &amp; intraoral observations <span class="normal-case font-semibold">· select all that apply</span></p>
+        <div data-group="radiograph" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div><p class="eyebrow mb-2">Remaining tooth structure</p><div data-group="structure" class="grid gap-2"></div></div>
+        <div><p class="eyebrow mb-2">Swelling &amp; systemic signs</p><div data-group="systemic" class="grid gap-2"></div></div>
+      </div>
+      <div id="image-box" class="bg-cream rounded-2xl p-4 border-2 border-dashed border-sandDark space-y-3"></div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-sandDark">
+      <button data-action="sub-prev" id="sub-prev" class="btn-ghost">← Back</button>
+      <button data-action="sub-next" id="sub-next" class="btn-aqua">Next →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: TRIAGE + PROTOCOLS -->
+  <div id="dstep-2" class="space-y-6" hidden>
+    <div id="triage-card" class="rounded-3xl p-5 sm:p-7 border-2 shadow-bubbly bg-white"></div>
+
+    <div class="card space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 class="h-title">Treatment protocol reference</h3>
+          <p class="text-sm text-inkMuted">Compare indications, contraindications, alternatives and checkpoints. ★ marks protocols suggested by this case.</p>
+        </div>
+        <div class="bg-sand p-1 rounded-full border border-sandDark flex gap-1" role="group" aria-label="Protocol view">
+          <button data-action="proto-view" data-view="single" class="proto-view px-4 min-h-[40px] rounded-full font-display font-extrabold text-sm">Single</button>
+          <button data-action="proto-view" data-view="compare" class="proto-view px-4 min-h-[40px] rounded-full font-display font-extrabold text-sm">Compare</button>
+        </div>
+      </div>
+      <div id="proto-body"></div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <button data-action="dstep" data-step="1" class="btn-ghost">← Edit case</button>
+      <button data-action="dstep" data-step="3" class="btn-aqua">Generate case card →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: SHAREABLE CASE CARD -->
+  <div id="dstep-3" class="space-y-5" hidden>
+    <div class="no-print card max-w-3xl mx-auto !p-5 space-y-2">
+      <label for="peer-q" class="eyebrow block">Your question for the reviewing colleague (optional)</label>
+      <textarea id="peer-q" rows="2" class="field" placeholder="e.g. Would you retreat or go surgical given the post length?"></textarea>
+      <div id="phi-peer"></div>
+    </div>
+
+    <article id="case-card" class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-ink/15 shadow-bubbly max-w-3xl mx-auto space-y-5"></article>
+
+    <div class="no-print max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <button data-action="dstep" data-step="2" class="btn-ghost">← Back to triage</button>
+      <div class="flex flex-wrap gap-2">
+        <button data-action="card-copy" class="btn-aqua">📋 Copy summary</button>
+        <button data-action="card-share" class="btn-gold">↗ Share</button>
+        <button data-action="card-print" class="btn-plum">🖨️ Print / save PDF</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     MODULE B — STUDENT STUDY HUB & GAMES
+     ===================================================================== -->
+<section id="module-student" class="space-y-6" hidden>
+
+  <!-- HUD -->
+  <div class="card !p-4 sm:!p-5 space-y-4">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 lg:flex">
+        <div class="bg-sand border border-sandDark px-3 sm:px-4 py-2 rounded-2xl flex items-center gap-2">
+          <span class="text-2xl" aria-hidden="true">🔥</span>
+          <div><p class="text-[11px] font-extrabold uppercase tracking-wider text-inkMuted">Streak</p><p class="font-display font-black text-base text-ink"><span id="hud-streak">0</span> d</p></div>
+        </div>
+        <div id="hud-xp-card" class="bg-gold/20 border-2 border-gold/50 px-3 sm:px-4 py-2 rounded-2xl flex items-center gap-2">
+          <span class="text-2xl" aria-hidden="true">✨</span>
+          <div><p class="text-[11px] font-extrabold uppercase tracking-wider text-goldDark">XP</p><p class="font-display font-black text-base text-ink"><span id="hud-xp">0</span></p></div>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-aqua/15 border-2 border-aqua/40 px-3 sm:px-4 py-2 rounded-2xl flex items-center gap-2">
+          <span class="text-2xl" id="hud-rank-emoji" aria-hidden="true">🎓</span>
+          <div class="min-w-0"><p class="text-[11px] font-extrabold uppercase tracking-wider text-aquaDark">Rank</p><p id="hud-rank" class="font-display font-black text-sm sm:text-base text-ink truncate">Clinical Cadet</p></div>
+        </div>
+      </div>
+      <div class="w-full lg:w-80 bg-sand/75 p-3.5 rounded-2xl border border-sandDark">
+        <div class="flex justify-between text-xs font-extrabold mb-1.5">
+          <span class="text-ink">🏆 Daily goal · <span id="hud-today">0</span>/<span id="hud-goal">80</span> XP</span>
+          <span class="text-aquaDark"><span id="hud-goal-pct">0</span>%</span>
+        </div>
+        <div class="w-full h-3.5 bg-white rounded-full overflow-hidden border border-sandDark p-0.5"><div id="hud-goal-bar" class="h-full shimmer rounded-full transition-all duration-500" style="width:0%"></div></div>
+        <p id="hud-next-rank" class="text-[11px] font-semibold text-inkMuted mt-1.5"></p>
+      </div>
+    </div>
+    <details class="group">
+      <summary class="cursor-pointer list-none flex items-center justify-between gap-2 min-h-[40px] font-display font-extrabold text-sm text-ink">
+        <span>📊 Topic mastery &amp; badges <span id="hud-badge-count" class="pill bg-gold/25 text-ink ml-1">0</span></span>
+        <span class="text-inkMuted group-open:rotate-180 transition-transform">▾</span>
+      </summary>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-3">
+        <div id="hud-topics" class="space-y-2.5"></div>
+        <div>
+          <div id="hud-badges" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-3 lg:grid-cols-5 gap-2"></div>
+          <button data-action="progress-reset" id="progress-reset" class="mt-3 text-xs font-bold text-inkMuted underline min-h-[40px]">Reset study progress</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- Activity tabs -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" role="tablist" aria-label="Study activities">
+    <button data-action="stab" data-tab="decks" class="stab btn-tactile p-4 rounded-3xl border-2 bg-white shadow-bubbly text-left">
+      <div class="flex items-center justify-between"><span class="text-2xl">🗂️</span><span class="pill bg-aqua/15 text-aquaDark">+15 XP</span></div>
+      <p class="font-display font-black text-base text-ink mt-1.5">Revision decks</p><p class="text-xs text-inkMuted">Flip cards &amp; clinical pearls</p>
+    </button>
+    <button data-action="stab" data-tab="anatomy" class="stab btn-tactile p-4 rounded-3xl border-2 bg-white shadow-bubbly text-left">
+      <div class="flex items-center justify-between"><span class="text-2xl">🦷</span><span class="pill bg-gold/25 text-ink">Combo 3x</span></div>
+      <p class="font-display font-black text-base text-ink mt-1.5">Anatomy &amp; Tooth Tap</p><p class="text-xs text-inkMuted">Full-arch timed sprint</p>
+    </button>
+    <button data-action="stab" data-tab="detective" class="stab btn-tactile p-4 rounded-3xl border-2 bg-white shadow-bubbly text-left">
+      <div class="flex items-center justify-between"><span class="text-2xl">🔎</span><span class="pill bg-gold/25 text-ink">+50 XP</span></div>
+      <p class="font-display font-black text-base text-ink mt-1.5">Diagnosis Detective</p><p class="text-xs text-inkMuted">Solve on fewest clues</p>
+    </button>
+    <button data-action="stab" data-tab="match" class="stab btn-tactile p-4 rounded-3xl border-2 bg-white shadow-bubbly text-left">
+      <div class="flex items-center justify-between"><span class="text-2xl">⚡</span><span class="pill bg-aqua/15 text-aquaDark">Speed</span></div>
+      <p class="font-display font-black text-base text-ink mt-1.5">Instrument Match</p><p class="text-xs text-inkMuted">Snap tools to uses</p>
+    </button>
+  </div>
+
+  <!-- DECKS -->
+  <div id="view-decks" class="card space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2"><h3 class="h-title">Bite-sized revision decks</h3><span id="deck-pill" class="pill bg-gold/25 text-ink">0 / 0 mastered</span></div>
+        <p class="text-sm text-inkMuted">Tap the card (or press Space) to flip. Mark it mastered for XP.</p>
+      </div>
+      <label class="sr-only" for="deck-filter">Topic</label>
+      <select id="deck-filter" class="rounded-2xl bg-sand border-2 border-sandDark px-4 min-h-[44px] text-base font-bold text-ink focus:border-aqua focus:outline-none"></select>
+    </div>
+    <div class="max-w-xl mx-auto persp">
+      <div id="fc" data-action="fc-flip" role="button" tabindex="0" aria-label="Flashcard, press to flip" class="flip relative w-full min-h-[290px] cursor-pointer">
+        <div class="face absolute inset-0 rounded-3xl bg-gradient-to-br from-sand via-cream to-white border-2 border-sandDark p-6 sm:p-8 flex flex-col justify-between shadow-bubbly">
+          <div class="flex items-center justify-between gap-2"><span id="fc-topic" class="pill bg-ink text-white"></span><span id="fc-count" class="pill bg-white border border-sandDark text-ink"></span></div>
+          <p id="fc-q" class="font-display font-extrabold text-xl sm:text-2xl text-ink text-center my-4 leading-snug"></p>
+          <p class="text-center text-xs font-extrabold text-aquaDark">👆 Tap to reveal the answer &amp; pearl</p>
+        </div>
+        <div class="face face-back absolute inset-0 rounded-3xl bg-gradient-to-br from-ink via-plumSoft to-ink text-white p-6 sm:p-8 flex flex-col justify-between shadow-bubbly border-2 border-gold">
+          <div class="flex items-center justify-between gap-2"><span class="pill bg-gold text-ink">✨ Answer &amp; pearl</span><span id="fc-status" class="text-xs font-extrabold text-aqua"></span></div>
+          <div class="text-center my-3 space-y-3">
+            <p id="fc-a" class="font-display font-black text-xl sm:text-2xl text-cream"></p>
+            <p id="fc-p" class="text-sm text-sand leading-relaxed bg-white/10 p-3 rounded-2xl"></p>
+          </div>
+          <p class="text-center text-xs font-bold text-gold">👆 Tap to flip back</p>
+        </div>
+      </div>
+    </div>
+    <div class="max-w-xl mx-auto flex flex-wrap items-center justify-center gap-3">
+      <button data-action="fc-prev" class="btn-ghost" aria-label="Previous card">←</button>
+      <button data-action="fc-again" class="btn-ghost">🔄 Review again</button>
+      <button data-action="fc-got" class="btn-aqua">✨ Got it!</button>
+    </div>
+  </div>
+
+  <!-- TOOTH TAP -->
+  <div id="view-anatomy" class="card space-y-5" hidden>
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-sandDark pb-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2"><h3 class="h-title">Anatomy &amp; Tooth Tap</h3><span id="tt-combo" class="pill bg-gold text-ink">1x combo</span></div>
+        <p class="text-sm text-inkMuted">FDI, Universal and landmark prompts. Hit in a row to build a 3x combo.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="tt-hearts" class="bg-sand px-3 py-2 rounded-2xl font-display font-black text-sm border border-sandDark" aria-label="Lives">❤️❤️❤️</div>
+        <div class="bg-cream px-3 py-1.5 rounded-2xl border-2 border-aqua/40 flex items-center gap-2">
+          <svg class="w-6 h-6 -rotate-90" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="none" stroke="#F6E8E6" stroke-width="4"/><circle id="tt-ring" cx="18" cy="18" r="14" fill="none" stroke="#12B5C9" stroke-width="4" stroke-dasharray="88" stroke-dashoffset="0" stroke-linecap="round"/></svg>
+          <span class="font-display font-black text-sm"><span id="tt-time">45</span>s</span>
+        </div>
+        <div class="bg-aqua/15 border border-aqua/40 px-3 py-2 rounded-2xl font-display font-black text-sm text-aquaDark">Pts <span id="tt-score">0</span></div>
+        <label class="inline-flex items-center gap-2 bg-cream border-2 border-sandDark rounded-2xl px-3 min-h-[44px] text-xs font-bold cursor-pointer"><input type="checkbox" id="tt-expert" class="w-4 h-4 accent-[#12B5C9]"> Expert (hide numbers, 1.5x)</label>
+        <button data-action="tt-start" class="btn-plum">▶ Start</button>
+      </div>
+    </div>
+    <div id="tt-prompt-box" class="bg-gradient-to-r from-sand via-cream to-sand rounded-2xl p-4 border-2 border-gold text-center">
+      <p class="eyebrow">🎯 Target</p>
+      <p id="tt-prompt" class="font-display font-black text-lg sm:text-xl text-ink mt-1">Press Start to begin a 45-second sprint.</p>
+    </div>
+    <div class="max-w-2xl mx-auto bg-cream rounded-3xl p-0.5 sm:p-4 border-2 border-sandDark shadow-inner">
+      <svg id="arch" viewBox="20 0 440 420" class="w-full h-auto select-none" role="group" aria-label="Full permanent dentition"></svg>
+    </div>
+  </div>
+
+  <!-- DETECTIVE -->
+  <div id="view-detective" class="card space-y-6" hidden>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sandDark pb-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2"><h3 class="h-title">Diagnosis Detective</h3><span id="det-reward" class="pill bg-gold text-ink"></span></div>
+        <p class="text-sm text-inkMuted">Solve on Clue 1 for the Master Detective bonus. Each extra clue or wrong guess lowers the reward.</p>
+      </div>
+      <span id="det-progress" class="pill bg-ink text-white self-start sm:self-center"></span>
+    </div>
+    <div id="det-clues" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    <div id="det-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    <div id="det-feedback" hidden></div>
+  </div>
+
+  <!-- MATCH -->
+  <div id="view-match" class="card space-y-6" hidden>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sandDark pb-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2"><h3 class="h-title">Instrument &amp; Material Match</h3><span id="m-streak" class="pill bg-aqua/15 text-aquaDark">⚡ Streak 0</span></div>
+        <p class="text-sm text-inkMuted"><span id="m-deck-name"></span> · tap an item, then its clinical use. Streaks multiply XP.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="bg-sand px-3.5 py-2 rounded-2xl border border-sandDark font-display font-black text-sm">⏱️ <span id="m-time">0.0</span>s</div>
+        <button data-action="m-next" class="btn-plum">↻ Next deck</button>
+      </div>
+    </div>
+    <div id="m-summary" hidden class="bg-gradient-to-r from-ink via-plumSoft to-ink text-white rounded-3xl p-6 border-2 border-gold flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop">
+      <div class="space-y-1 text-center sm:text-left">
+        <span class="pill bg-gold text-ink">🏆 Round cleared</span>
+        <h4 id="m-sum-title" class="font-display font-black text-2xl text-cream pt-1"></h4>
+        <p id="m-sum-stats" class="text-sm text-sand"></p>
+      </div>
+      <button data-action="m-next" class="btn-aqua shrink-0">⚡ Play next round</button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="space-y-2.5"><p class="eyebrow">1 · Instrument, bur or material</p><div id="m-left" class="space-y-2.5"></div></div>
+      <div class="space-y-2.5"><p class="eyebrow">2 · Clinical use</p><div id="m-right" class="space-y-2.5"></div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="no-print bg-sand border-t border-sandDark mt-12 py-6 px-4 sm:px-6">
+  <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-inkMuted">
+    <div class="space-y-1 max-w-3xl">
+      <p class="font-bold text-ink">Clinical, legal &amp; privacy notice · MVP v1.0</p>
+      <p class="leading-relaxed">For licensed dental professionals and dental students only. Not for patient self-diagnosis, medical advice or autonomous clinical decisions; triage outputs, protocol comparisons and games are educational and peer-reference aids, and the treating licensed dentist keeps full clinical responsibility. Remove all patient identifiers (PHI) from text and images before entering or sharing anything. Data stays in this browser's local storage. Appointment scheduling is not part of v1.0.</p>
+    </div>
+    <div class="shrink-0 font-display font-extrabold text-ink">DentoSpark · Educational &amp; peer reference · <a href="privacy.html" class="underline">Privacy &amp; terms</a></div>
+  </div>
+</footer>
+
+<!-- Drafts drawer -->
+<div id="drafts" class="no-print fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex justify-end" hidden>
+  <div class="bg-cream w-full max-w-md h-full overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="drafts-title">
+    <div class="flex items-center justify-between gap-3">
+      <h3 id="drafts-title" class="h-title">Saved case drafts</h3>
+      <button data-action="drafts-close" class="btn-ghost !px-3" aria-label="Close">✕</button>
+    </div>
+    <p class="text-sm text-inkMuted">Stored only in this browser. Each case is identified by its random anonymous ID.</p>
+    <div id="drafts-list" class="space-y-2.5"></div>
+  </div>
+</div>
+
+<!-- First-visit acknowledgement gate -->
+<div id="gate" class="fixed inset-0 z-[80] bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4" hidden>
+  <div class="bg-cream rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-4 border-2 border-gold shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <div class="w-12 h-12 rounded-2xl bg-gold/25 flex items-center justify-center text-2xl">🛡️</div>
+    <h2 id="gate-title" class="font-display font-black text-2xl text-ink">Before you start</h2>
+    <ul class="space-y-2 text-sm text-ink leading-relaxed">
+      <li>• DentoSpark is for <strong>licensed dental professionals and dental students</strong> only.</li>
+      <li>• It is a peer-consultation and learning aid, <strong>not</strong> a tool for patient self-diagnosis or autonomous clinical care. The treating dentist is solely responsible for diagnosis and treatment.</li>
+      <li>• <strong>Never enter patient names, birth dates, phone numbers, addresses or ID numbers</strong>, and remove identifiers from any image before attaching it.</li>
+    </ul>
+    <button data-action="gate-ok" class="btn-aqua w-full">I'm a dental professional or student, continue</button>
+  </div>
+</div>
+
+<!-- Update available bar (shown when a new version has been deployed) -->
+<div id="update-bar" class="no-print fixed bottom-4 left-4 right-4 sm:left-auto sm:max-w-sm z-[75] bg-ink text-white rounded-3xl border-2 border-gold shadow-2xl p-4 flex items-center justify-between gap-3" role="status" hidden>
+  <p class="text-sm font-semibold"><strong class="font-display text-gold">New version ready.</strong> Your drafts and progress are kept.</p>
+  <button id="update-go" class="btn-gold shrink-0">Update</button>
+</div>
+
+<!-- iPhone / iPad install instructions (Safari has no install prompt) -->
+<div id="ios-install" class="no-print fixed inset-0 z-[80] bg-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4" hidden>
+  <div class="bg-cream rounded-3xl max-w-sm w-full p-6 space-y-4 border-2 border-gold shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="ios-title">
+    <h2 id="ios-title" class="font-display font-black text-xl text-ink">Add DentoSpark to your Home Screen</h2>
+    <ol class="space-y-2 text-sm text-ink list-decimal pl-5">
+      <li>Open this page in <strong>Safari</strong>.</li>
+      <li>Tap the <strong>Share</strong> button <span aria-hidden="true">(square with an arrow)</span>.</li>
+      <li>Choose <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+    </ol>
+    <p class="text-xs text-inkMuted">It opens full-screen like an app and works offline.</p>
+    <button id="ios-close" class="btn-aqua w-full">Got it</button>
+  </div>
+</div>
+
+
+<!-- ===================== EDITABLE CONTENT (JSON) =====================
+     All clinical and study content lives in these blocks. Edit the JSON
+     to add rules, protocols, cards, cases or decks — no UI code changes. -->
+<script type="application/json" id="data-intake">
+{
+  "_about": "Options for the guided case intake. Triage rules in triage-rules.json match on the option `id`s below, so labels can be reworded freely; changing an id means updating any rule that uses it.",
+  "toothPositions": {
+    "1": "Central Incisor",
+    "2": "Lateral Incisor",
+    "3": "Canine",
+    "4": "First Premolar",
+    "5": "Second Premolar",
+    "6": "First Molar",
+    "7": "Second Molar",
+    "8": "Third Molar"
+  },
+  "quadrants": {
+    "1": "Maxillary Right",
+    "2": "Maxillary Left",
+    "3": "Mandibular Left",
+    "4": "Mandibular Right"
+  },
+  "ageBands": [
+    {
+      "id": "6-17",
+      "label": "6–17 yrs (Paediatric / adolescent)"
+    },
+    {
+      "id": "18-29",
+      "label": "18–29 yrs (Young adult)"
+    },
+    {
+      "id": "30-45",
+      "label": "30–45 yrs (Adult)"
+    },
+    {
+      "id": "46-64",
+      "label": "46–64 yrs (Middle-aged)"
+    },
+    {
+      "id": "65+",
+      "label": "65+ yrs (Older adult)"
+    }
+  ],
+  "fields": {
+    "symptoms": {
+      "label": "Reported symptoms",
+      "hint": "Select all that apply.",
+      "multi": true,
+      "options": [
+        {
+          "id": "spontaneous",
+          "label": "Spontaneous pain"
+        },
+        {
+          "id": "nocturnal",
+          "label": "Pain wakes the patient at night"
+        },
+        {
+          "id": "thermal-lingering",
+          "label": "Thermal pain that lingers after the stimulus"
+        },
+        {
+          "id": "thermal-brief",
+          "label": "Brief, sharp thermal sensitivity"
+        },
+        {
+          "id": "biting",
+          "label": "Pain on biting"
+        },
+        {
+          "id": "release",
+          "label": "Sharp pain on release of biting"
+        },
+        {
+          "id": "trauma",
+          "label": "History of dental trauma"
+        },
+        {
+          "id": "asymptomatic",
+          "label": "Asymptomatic / incidental finding"
+        }
+      ]
+    },
+    "radiograph": {
+      "label": "Radiographic & intraoral observations",
+      "hint": "Select all that apply.",
+      "multi": true,
+      "options": [
+        {
+          "id": "normal",
+          "label": "Normal PDL space & intact lamina dura"
+        },
+        {
+          "id": "caries-dentin",
+          "label": "Caries in dentin, not approximating the pulp"
+        },
+        {
+          "id": "caries-deep",
+          "label": "Deep caries approximating the pulp horn"
+        },
+        {
+          "id": "pdl-widening",
+          "label": "Apical PDL widening"
+        },
+        {
+          "id": "pa-lesion",
+          "label": "Well-defined periapical radiolucency"
+        },
+        {
+          "id": "pa-lesion-rct",
+          "label": "Periapical radiolucency on a root-filled tooth / possible missed canal"
+        },
+        {
+          "id": "furcation",
+          "label": "Furcation radiolucency"
+        },
+        {
+          "id": "subcrestal",
+          "label": "Fracture or caries extending below the alveolar crest"
+        },
+        {
+          "id": "vrf-sign",
+          "label": "J-shaped / halo radiolucency (suspect vertical root fracture)"
+        },
+        {
+          "id": "resorption",
+          "label": "Internal or external root resorption"
+        },
+        {
+          "id": "bone-loss",
+          "label": "Generalised horizontal bone loss"
+        }
+      ]
+    },
+    "pulp": {
+      "label": "Cold / EPT response",
+      "options": [
+        {
+          "id": "normal",
+          "label": "Normal, transient response"
+        },
+        {
+          "id": "brief",
+          "label": "Sharp but brief, resolves within seconds"
+        },
+        {
+          "id": "lingering",
+          "label": "Exaggerated, lingers after stimulus removed"
+        },
+        {
+          "id": "none",
+          "label": "No response"
+        },
+        {
+          "id": "rct",
+          "label": "Previously root-filled"
+        }
+      ]
+    },
+    "percussion": {
+      "label": "Percussion / palpation",
+      "options": [
+        {
+          "id": "none",
+          "label": "Non-tender"
+        },
+        {
+          "id": "tender",
+          "label": "Tender to percussion"
+        },
+        {
+          "id": "severe",
+          "label": "Severe pain + buccal palpation tenderness"
+        }
+      ]
+    },
+    "probing": {
+      "label": "Max probing depth",
+      "options": [
+        {
+          "id": "healthy",
+          "label": "1–3 mm (healthy sulcus)"
+        },
+        {
+          "id": "moderate",
+          "label": "4–5 mm localised pocket"
+        },
+        {
+          "id": "isolated-deep",
+          "label": "Isolated, narrow pocket ≥ 6 mm"
+        },
+        {
+          "id": "generalised-deep",
+          "label": "Generalised pockets ≥ 6 mm"
+        }
+      ]
+    },
+    "mobility": {
+      "label": "Mobility",
+      "options": [
+        {
+          "id": "0",
+          "label": "Physiological"
+        },
+        {
+          "id": "1",
+          "label": "Grade I"
+        },
+        {
+          "id": "2",
+          "label": "Grade II"
+        },
+        {
+          "id": "3",
+          "label": "Grade III"
+        }
+      ]
+    },
+    "structure": {
+      "label": "Remaining tooth structure",
+      "options": [
+        {
+          "id": "intact",
+          "label": "Intact or minor restoration"
+        },
+        {
+          "id": "extensive",
+          "label": "Large restoration / marginal ridge loss"
+        },
+        {
+          "id": "questionable",
+          "label": "Little ferrule / questionable restorability"
+        }
+      ]
+    },
+    "systemic": {
+      "label": "Swelling & systemic signs",
+      "options": [
+        {
+          "id": "none",
+          "label": "Afebrile, no swelling"
+        },
+        {
+          "id": "sinus-tract",
+          "label": "Intraoral sinus tract"
+        },
+        {
+          "id": "fluctuant",
+          "label": "Localised fluctuant intraoral swelling"
+        },
+        {
+          "id": "cellulitis",
+          "label": "Facial cellulitis, fever or trismus"
+        },
+        {
+          "id": "airway",
+          "label": "Floor-of-mouth swelling, difficulty swallowing/breathing or eye closure"
+        }
+      ]
+    }
+  },
+  "defaults": {
+    "tooth": "36",
+    "ageBand": "30-45",
+    "findings": "",
+    "symptoms": [],
+    "radiograph": [],
+    "pulp": "normal",
+    "percussion": "none",
+    "probing": "healthy",
+    "mobility": "0",
+    "structure": "intact",
+    "systemic": "none"
+  }
+}
+</script>
+<script type="application/json" id="data-triage">
+{
+  "_about": "Declarative triage rules. Each rule fires when its `when` block matches the case. `when` can hold `all` (every condition true), `any` (at least one true) and `none` (no condition true). A condition is { field, in: [option ids] }; for multi-select fields it is true when any selected id is in the list. The case priority is the highest priority among fired rules. Every fired rule contributes its flag, differential, next step and suggested protocols.",
+  "priorities": {
+    "routine": {
+      "level": 1,
+      "label": "Routine Observation",
+      "emoji": "🌿",
+      "tone": "aqua",
+      "timeframe": "Next routine visit or planned review"
+    },
+    "prompt": {
+      "level": 2,
+      "label": "Prompt Intervention",
+      "emoji": "⚡",
+      "tone": "gold",
+      "timeframe": "Within days, not weeks"
+    },
+    "urgent": {
+      "level": 3,
+      "label": "Urgent Care",
+      "emoji": "🚨",
+      "tone": "plum",
+      "timeframe": "Same day"
+    }
+  },
+  "fallback": {
+    "priority": "routine",
+    "flag": "No high-risk pattern among the selected findings",
+    "differential": "Normal pulp / no active pathology identified",
+    "nextStep": "Record baseline sensibility and radiographic findings; review at the next routine visit."
+  },
+  "rules": [
+    {
+      "id": "airway-risk",
+      "when": {
+        "any": [
+          {
+            "field": "systemic",
+            "in": [
+              "airway"
+            ]
+          }
+        ]
+      },
+      "priority": "urgent",
+      "flag": "Possible spreading deep-space infection with airway risk",
+      "differential": "Deep fascial space infection (e.g. submandibular / Ludwig's angina pattern)",
+      "nextStep": "Same-day emergency or hospital referral. Do not delay for definitive dental treatment.",
+      "protocols": []
+    },
+    {
+      "id": "cellulitis",
+      "when": {
+        "any": [
+          {
+            "field": "systemic",
+            "in": [
+              "cellulitis"
+            ]
+          }
+        ]
+      },
+      "priority": "urgent",
+      "flag": "Spreading odontogenic infection (cellulitis, fever or trismus)",
+      "differential": "Acute apical abscess with systemic involvement",
+      "nextStep": "Same-day source control (drainage through the canal or by incision) and assess need for systemic antibiotics; escalate if worsening.",
+      "protocols": [
+        "endo"
+      ]
+    },
+    {
+      "id": "fluctuant-swelling",
+      "when": {
+        "any": [
+          {
+            "field": "systemic",
+            "in": [
+              "fluctuant"
+            ]
+          }
+        ]
+      },
+      "priority": "urgent",
+      "flag": "Localised fluctuant swelling",
+      "differential": "Acute apical abscess (or periodontal abscess if the pulp responds and a deep pocket is present)",
+      "nextStep": "Same-day drainage and pulpal debridement or pocket drainage; antibiotics only if systemic signs develop.",
+      "protocols": [
+        "endo"
+      ]
+    },
+    {
+      "id": "severe-percussion",
+      "when": {
+        "any": [
+          {
+            "field": "percussion",
+            "in": [
+              "severe"
+            ]
+          }
+        ]
+      },
+      "priority": "urgent",
+      "flag": "Severe percussion and palpation pain",
+      "differential": "Severe symptomatic apical periodontitis / early acute apical abscess",
+      "nextStep": "Same-day pain control: pulpal debridement and occlusal relief where indicated.",
+      "protocols": [
+        "endo"
+      ]
+    },
+    {
+      "id": "irreversible-pulpitis",
+      "when": {
+        "any": [
+          {
+            "field": "pulp",
+            "in": [
+              "lingering"
+            ]
+          },
+          {
+            "field": "symptoms",
+            "in": [
+              "spontaneous",
+              "nocturnal",
+              "thermal-lingering"
+            ]
+          }
+        ],
+        "none": [
+          {
+            "field": "pulp",
+            "in": [
+              "none",
+              "rct"
+            ]
+          }
+        ]
+      },
+      "priority": "prompt",
+      "flag": "Lingering thermal / spontaneous pain pattern",
+      "differential": "Symptomatic irreversible pulpitis",
+      "nextStep": "Pulpectomy and root canal treatment (or vital pulp therapy where indicated), with a cuspal-coverage plan if structure is compromised.",
+      "protocols": [
+        "endo",
+        "prosth"
+      ]
+    },
+    {
+      "id": "necrosis",
+      "when": {
+        "any": [
+          {
+            "field": "pulp",
+            "in": [
+              "none"
+            ]
+          }
+        ]
+      },
+      "priority": "prompt",
+      "flag": "No response to sensibility testing",
+      "differential": "Pulp necrosis (confirm with a second test: crowns, calcified canals and recent trauma can give false negatives)",
+      "nextStep": "Confirm with cold and EPT against control teeth; plan root canal treatment.",
+      "protocols": [
+        "endo"
+      ]
+    },
+    {
+      "id": "periapical-lesion",
+      "when": {
+        "any": [
+          {
+            "field": "radiograph",
+            "in": [
+              "pa-lesion",
+              "pdl-widening"
+            ]
+          }
+        ],
+        "none": [
+          {
+            "field": "pulp",
+            "in": [
+              "rct"
+            ]
+          }
+        ]
+      },
+      "priority": "prompt",
+      "flag": "Periapical radiographic change",
+      "differential": "Apical periodontitis (symptomatic if percussion-tender, asymptomatic if not)",
+      "nextStep": "Correlate with sensibility tests; root canal treatment if the pulp is necrotic.",
+      "protocols": [
+        "endo"
+      ]
+    },
+    {
+      "id": "sinus-tract",
+      "when": {
+        "any": [
+          {
+            "field": "systemic",
+            "in": [
+              "sinus-tract"
+            ]
+          }
+        ]
+      },
+      "priority": "prompt",
+      "flag": "Intraoral sinus tract",
+      "differential": "Chronic apical abscess",
+      "nextStep": "Trace the tract with a gutta-percha cone radiograph to confirm the source tooth.",
+      "protocols": [
+        "endo"
+      ]
+    },
+    {
+      "id": "post-treatment-disease",
+      "when": {
+        "all": [
+          {
+            "field": "pulp",
+            "in": [
+              "rct"
+            ]
+          }
+        ],
+        "any": [
+          {
+            "field": "radiograph",
+            "in": [
+              "pa-lesion-rct",
+              "pa-lesion",
+              "pdl-widening"
+            ]
+          },
+          {
+            "field": "percussion",
+            "in": [
+              "tender",
+              "severe"
+            ]
+          },
+          {
+            "field": "systemic",
+            "in": [
+              "sinus-tract",
+              "fluctuant"
+            ]
+          }
+        ]
+      },
+      "priority": "prompt",
+      "flag": "Signs of disease on a root-filled tooth",
+      "differential": "Previously treated tooth with apical periodontitis (consider missed anatomy such as MB2, or coronal leakage)",
+      "nextStep": "CBCT where indicated; compare non-surgical retreatment with apical surgery.",
+      "protocols": [
+        "endo"
+      ]
+    },
+    {
+      "id": "cracked-tooth",
+      "when": {
+        "any": [
+          {
+            "field": "symptoms",
+            "in": [
+              "release"
+            ]
+          }
+        ]
+      },
+      "priority": "prompt",
+      "flag": "Pain on release of biting",
+      "differential": "Cracked tooth",
+      "nextStep": "Bite test and transillumination; remove the restoration to inspect; cuspal coverage if confirmed and monitor pulp status.",
+      "protocols": [
+        "prosth"
+      ]
+    },
+    {
+      "id": "vertical-root-fracture",
+      "when": {
+        "any": [
+          {
+            "field": "radiograph",
+            "in": [
+              "vrf-sign"
+            ]
+          }
+        ]
+      },
+      "priority": "prompt",
+      "flag": "Radiographic pattern suggestive of vertical root fracture",
+      "differential": "Vertical root fracture vs endo-perio lesion",
+      "nextStep": "Confirm with exploratory flap or CBCT; if confirmed, prognosis is usually hopeless, so discuss extraction and replacement.",
+      "protocols": [
+        "prosth"
+      ]
+    },
+    {
+      "id": "isolated-deep-pocket",
+      "when": {
+        "any": [
+          {
+            "field": "probing",
+            "in": [
+              "isolated-deep"
+            ]
+          }
+        ]
+      },
+      "priority": "prompt",
+      "flag": "Isolated, narrow deep pocket",
+      "differential": "Vertical root fracture, endo-perio lesion or sinus tract draining through the sulcus",
+      "nextStep": "Test pulp vitality and assess for a fracture line before periodontal treatment.",
+      "protocols": []
+    },
+    {
+      "id": "deep-caries",
+      "when": {
+        "any": [
+          {
+            "field": "radiograph",
+            "in": [
+              "caries-deep"
+            ]
+          }
+        ]
+      },
+      "priority": "prompt",
+      "flag": "Deep caries approximating the pulp",
+      "differential": "Deep caries; pulp status decides vital pulp therapy vs RCT",
+      "nextStep": "Selective caries removal under isolation; vital pulp therapy if the pulp responds normally.",
+      "protocols": [
+        "endo"
+      ]
+    },
+    {
+      "id": "reversible-pulpitis",
+      "when": {
+        "any": [
+          {
+            "field": "pulp",
+            "in": [
+              "brief"
+            ]
+          },
+          {
+            "field": "symptoms",
+            "in": [
+              "thermal-brief"
+            ]
+          }
+        ],
+        "none": [
+          {
+            "field": "pulp",
+            "in": [
+              "lingering",
+              "none",
+              "rct"
+            ]
+          },
+          {
+            "field": "symptoms",
+            "in": [
+              "spontaneous",
+              "nocturnal",
+              "thermal-lingering"
+            ]
+          }
+        ]
+      },
+      "priority": "routine",
+      "flag": "Brief, provoked thermal response",
+      "differential": "Reversible pulpitis (or dentine hypersensitivity if no caries or restoration defect)",
+      "nextStep": "Remove the irritant, restore, and re-test sensibility in 4–6 weeks.",
+      "protocols": []
+    },
+    {
+      "id": "subcrestal-margin",
+      "when": {
+        "any": [
+          {
+            "field": "radiograph",
+            "in": [
+              "subcrestal"
+            ]
+          }
+        ]
+      },
+      "priority": "prompt",
+      "flag": "Defect extends below the alveolar crest",
+      "differential": "Supracrestal tissue attachment (biologic width) invaded",
+      "nextStep": "Compare crown lengthening, orthodontic extrusion and extraction; at least 1.5–2 mm ferrule is needed for a predictable crown.",
+      "protocols": [
+        "crown",
+        "ortho"
+      ]
+    },
+    {
+      "id": "extensive-structure-loss",
+      "when": {
+        "any": [
+          {
+            "field": "structure",
+            "in": [
+              "extensive"
+            ]
+          }
+        ]
+      },
+      "priority": "routine",
+      "flag": "Extensive coronal structure loss",
+      "differential": "Increased fracture risk",
+      "nextStep": "Plan cuspal-coverage restoration (onlay, overlay or crown).",
+      "protocols": [
+        "prosth"
+      ]
+    },
+    {
+      "id": "questionable-restorability",
+      "when": {
+        "any": [
+          {
+            "field": "structure",
+            "in": [
+              "questionable"
+            ]
+          }
+        ]
+      },
+      "priority": "prompt",
+      "flag": "Questionable restorability",
+      "differential": "Insufficient ferrule",
+      "nextStep": "Assess restorability before starting endodontics: crown lengthening or extrusion vs extraction.",
+      "protocols": [
+        "crown",
+        "ortho",
+        "prosth"
+      ]
+    },
+    {
+      "id": "advanced-perio",
+      "when": {
+        "any": [
+          {
+            "field": "probing",
+            "in": [
+              "generalised-deep"
+            ]
+          },
+          {
+            "field": "radiograph",
+            "in": [
+              "bone-loss"
+            ]
+          },
+          {
+            "field": "mobility",
+            "in": [
+              "3"
+            ]
+          }
+        ]
+      },
+      "priority": "prompt",
+      "flag": "Advanced periodontal involvement",
+      "differential": "Periodontitis (stage and grade per the 2017 classification)",
+      "nextStep": "Full periodontal charting and cause-related therapy before definitive restorative work.",
+      "protocols": []
+    },
+    {
+      "id": "furcation",
+      "when": {
+        "any": [
+          {
+            "field": "radiograph",
+            "in": [
+              "furcation"
+            ]
+          }
+        ]
+      },
+      "priority": "prompt",
+      "flag": "Furcation radiolucency",
+      "differential": "Endo-perio lesion vs primary periodontal lesion",
+      "nextStep": "Test the pulp: if non-vital, treat endodontically first and re-assess the furcation.",
+      "protocols": [
+        "endo"
+      ]
+    },
+    {
+      "id": "resorption",
+      "when": {
+        "any": [
+          {
+            "field": "radiograph",
+            "in": [
+              "resorption"
+            ]
+          }
+        ]
+      },
+      "priority": "prompt",
+      "flag": "Root resorption",
+      "differential": "Internal resorption vs external cervical resorption",
+      "nextStep": "CBCT to classify extent and restorability before choosing treatment.",
+      "protocols": [
+        "endo"
+      ]
+    },
+    {
+      "id": "tender-vital",
+      "when": {
+        "all": [
+          {
+            "field": "percussion",
+            "in": [
+              "tender"
+            ]
+          },
+          {
+            "field": "pulp",
+            "in": [
+              "normal",
+              "brief"
+            ]
+          }
+        ]
+      },
+      "priority": "routine",
+      "flag": "Percussion tenderness with a responsive pulp",
+      "differential": "Occlusal trauma, cracked tooth or periodontal origin",
+      "nextStep": "Check occlusion, look for cracks and probe circumferentially.",
+      "protocols": []
+    },
+    {
+      "id": "tender-nonvital",
+      "when": {
+        "all": [
+          {
+            "field": "percussion",
+            "in": [
+              "tender"
+            ]
+          },
+          {
+            "field": "pulp",
+            "in": [
+              "lingering",
+              "none"
+            ]
+          }
+        ]
+      },
+      "priority": "prompt",
+      "flag": "Percussion tenderness with abnormal pulp",
+      "differential": "Symptomatic apical periodontitis",
+      "nextStep": "Include in the endodontic plan; relieve occlusion if hyper-occluded.",
+      "protocols": [
+        "endo"
+      ]
+    },
+    {
+      "id": "trauma-history",
+      "when": {
+        "any": [
+          {
+            "field": "symptoms",
+            "in": [
+              "trauma"
+            ]
+          }
+        ]
+      },
+      "priority": "routine",
+      "flag": "Trauma history",
+      "differential": "Possible post-traumatic pulp necrosis or canal obliteration",
+      "nextStep": "Monitor sensibility and crown colour against adjacent teeth.",
+      "protocols": []
+    },
+    {
+      "id": "young-patient-pulp",
+      "when": {
+        "all": [
+          {
+            "field": "ageBand",
+            "in": [
+              "6-17"
+            ]
+          }
+        ],
+        "any": [
+          {
+            "field": "pulp",
+            "in": [
+              "lingering",
+              "none"
+            ]
+          },
+          {
+            "field": "radiograph",
+            "in": [
+              "caries-deep",
+              "pa-lesion"
+            ]
+          }
+        ]
+      },
+      "priority": "prompt",
+      "flag": "Young patient with pulpal involvement",
+      "differential": "Possible immature apex",
+      "nextStep": "Check apical maturity: consider vital pulp therapy (apexogenesis), apexification or regenerative endodontics.",
+      "protocols": [
+        "endo"
+      ]
+    }
+  ]
+}
+</script>
+<script type="application/json" id="data-protocols">
+{
+  "_about": "Comparative treatment reference sheets. `id` is referenced by triage-rules.json (`protocols`). Each section is a list so protocols can be compared side by side.",
+  "protocols": [
+    {
+      "id": "endo",
+      "name": "Endodontic Retreatment",
+      "short": "Endo retreatment",
+      "summary": "Non-surgical removal of the existing root filling, disinfection of missed or under-treated anatomy, and re-obturation.",
+      "indications": [
+        "Persistent or new periapical radiolucency after root canal treatment",
+        "Missed canal anatomy (e.g. MB2) or short / poorly condensed obturation",
+        "Coronal microleakage or recurrent caries exposing the root filling",
+        "Symptomatic post-treatment apical periodontitis"
+      ],
+      "contraindications": [
+        "Confirmed vertical root fracture",
+        "Non-restorable tooth with no achievable ferrule",
+        "Severe periodontal attachment loss with mobility"
+      ],
+      "alternatives": [
+        "Apical microsurgery (apicoectomy with root-end filling)",
+        "Intentional replantation",
+        "Extraction with implant, bridge or partial denture"
+      ],
+      "checkpoints": [
+        "Rubber dam isolation throughout",
+        "Locate missed canals under magnification; CBCT where anatomy is unclear",
+        "Achieve patency and confirm working length with an apex locator",
+        "Place an immediate coronal seal and plan cuspal coverage"
+      ]
+    },
+    {
+      "id": "crown",
+      "name": "Crown Lengthening",
+      "short": "Crown lengthening",
+      "summary": "Surgical removal of gingiva and supporting bone to expose sound tooth structure and re-establish the supracrestal tissue attachment.",
+      "indications": [
+        "Subgingival caries or fracture invading the supracrestal tissue attachment (biologic width)",
+        "Insufficient clinical crown height for retention or ferrule",
+        "Excess gingival display or uneven gingival margins (aesthetic lengthening)"
+      ],
+      "contraindications": [
+        "Would leave an unfavourable crown-to-root ratio (worse than 1:1)",
+        "Would expose a molar furcation",
+        "Anterior site where lengthening compromises aesthetics or neighbours"
+      ],
+      "alternatives": [
+        "Orthodontic forced eruption (extrusion)",
+        "Deep margin elevation where the defect is suitable",
+        "Extraction and replacement"
+      ],
+      "checkpoints": [
+        "Leave at least 3 mm from the planned restorative margin to the alveolar crest",
+        "Recontour bone to blend with adjacent teeth",
+        "Allow soft tissue to mature (about 6–12 weeks; longer in aesthetic zones) before the final impression"
+      ]
+    },
+    {
+      "id": "prosth",
+      "name": "Prosthodontic Restoration",
+      "short": "Cuspal coverage",
+      "summary": "Indirect cuspal-coverage restoration to protect weakened or endodontically treated teeth from fracture.",
+      "indications": [
+        "Endodontically treated posterior teeth, especially with marginal ridge loss",
+        "Cracked tooth needing cuspal splinting",
+        "Large failing direct restorations with thin, unsupported cusps"
+      ],
+      "contraindications": [
+        "Active, untreated pulpal or periodontal disease",
+        "Less than about 1.5–2 mm circumferential ferrule (address first)",
+        "Unresolved parafunction without an occlusal plan"
+      ],
+      "alternatives": [
+        "Bonded ceramic onlay or overlay",
+        "Endocrown for molars with a deep pulp chamber",
+        "Full-coverage zirconia or lithium disilicate crown"
+      ],
+      "checkpoints": [
+        "Confirm 1.5–2 mm circumferential ferrule",
+        "Check centric and excursive contacts",
+        "Verify marginal adaptation radiographically before cementation"
+      ]
+    },
+    {
+      "id": "ortho",
+      "name": "Orthodontic Alignment",
+      "short": "Ortho alignment",
+      "summary": "Tooth movement to improve restorative access, extrude subgingival defects or correct local crowding.",
+      "indications": [
+        "Forced extrusion of subgingival fractures or caries to gain ferrule",
+        "Uprighting a tilted abutment molar before prosthodontics",
+        "Localised crowding affecting hygiene or restorative space"
+      ],
+      "contraindications": [
+        "Active, uncontrolled periodontitis",
+        "Severe external apical root resorption",
+        "Poor oral hygiene or low compliance"
+      ],
+      "alternatives": [
+        "Interproximal reduction with clear aligners",
+        "Restorative recontouring",
+        "Sectional fixed mechanics"
+      ],
+      "checkpoints": [
+        "Confirm a healthy periodontium before applying force",
+        "Use light, continuous forces; fiberotomy after extrusion to limit relapse",
+        "Plan fixed or removable retention"
+      ]
+    }
+  ]
+}
+</script>
+<script type="application/json" id="data-flashcards">
+{
+  "_about": "Revision flashcards. `id` must stay unique and stable: student progress is saved against it. `topic` must match one of `topics`.",
+  "topics": [
+    "Tooth Morphology",
+    "Oral Pathology",
+    "Dental Materials",
+    "Endodontics",
+    "Instruments"
+  ],
+  "cards": [
+    {
+      "id": "morph-carabelli",
+      "topic": "Tooth Morphology",
+      "question": "Which permanent tooth most often shows a Cusp of Carabelli?",
+      "answer": "Maxillary first molar (FDI 16 / 26 · Universal #3 / #14)",
+      "pearl": "It sits on the mesiopalatal cusp. Check the groove beside it for pit-and-fissure caries."
+    },
+    {
+      "id": "morph-longest-root",
+      "topic": "Tooth Morphology",
+      "question": "Which permanent tooth has the longest root?",
+      "answer": "Maxillary canine (FDI 13 / 23)",
+      "pearl": "Its long root and canine eminence make it a strong abutment and a key guide in lateral excursions."
+    },
+    {
+      "id": "morph-two-root-premolar",
+      "topic": "Tooth Morphology",
+      "question": "Which premolar most commonly has two roots?",
+      "answer": "Maxillary first premolar (buccal and palatal roots)",
+      "pearl": "Expect two canals. Its mesial crown concavity near the CEJ complicates matrix placement."
+    },
+    {
+      "id": "morph-mand-first-molar",
+      "topic": "Tooth Morphology",
+      "question": "How many cusps does a typical mandibular first molar have?",
+      "answer": "Five: three buccal and two lingual",
+      "pearl": "Two roots: the mesial root usually has two canals, the distal root often one wide canal."
+    },
+    {
+      "id": "path-dentigerous",
+      "topic": "Oral Pathology",
+      "question": "A well-defined unilocular radiolucency around the crown of an impacted third molar is most characteristic of which lesion?",
+      "answer": "Dentigerous (follicular) cyst",
+      "pearl": "It attaches at the CEJ. Histopathology is needed to rule out unicystic ameloblastoma or OKC."
+    },
+    {
+      "id": "path-radicular",
+      "topic": "Oral Pathology",
+      "question": "What is the most common odontogenic cyst?",
+      "answer": "Radicular (periapical) cyst",
+      "pearl": "It arises from the epithelial rests of Malassez and is always associated with a non-vital tooth."
+    },
+    {
+      "id": "path-okc",
+      "topic": "Oral Pathology",
+      "question": "Which odontogenic lesion is known for a high recurrence rate and links to naevoid basal cell carcinoma (Gorlin) syndrome?",
+      "answer": "Odontogenic keratocyst (OKC)",
+      "pearl": "Multiple OKCs in a young patient should prompt screening for Gorlin syndrome."
+    },
+    {
+      "id": "path-leukoplakia",
+      "topic": "Oral Pathology",
+      "question": "What is a white patch that cannot be rubbed off and cannot be characterised clinically as any other condition?",
+      "answer": "Leukoplakia",
+      "pearl": "It is a clinical term, not a diagnosis. Biopsy to grade any dysplasia."
+    },
+    {
+      "id": "mat-gic",
+      "topic": "Dental Materials",
+      "question": "Which restorative material bonds chemically to enamel and dentine by ionic exchange and releases fluoride?",
+      "answer": "Glass ionomer cement (GIC)",
+      "pearl": "Carboxyl groups chelate calcium in hydroxyapatite. Useful for high-caries-risk cervical lesions."
+    },
+    {
+      "id": "mat-eugenol",
+      "topic": "Dental Materials",
+      "question": "Why is a eugenol-containing temporary avoided before a composite restoration?",
+      "answer": "Eugenol inhibits resin polymerisation",
+      "pearl": "Use a eugenol-free temporary when a bonded restoration will follow."
+    },
+    {
+      "id": "mat-silane",
+      "topic": "Dental Materials",
+      "question": "After hydrofluoric acid etching of lithium disilicate, what is applied to bond the ceramic to resin cement?",
+      "answer": "Silane coupling agent",
+      "pearl": "Silane bonds to silica-based ceramics. Zirconia has no glass phase and needs MDP-based primers instead."
+    },
+    {
+      "id": "mat-amalgam",
+      "topic": "Dental Materials",
+      "question": "Which phase is eliminated in high-copper amalgams, improving corrosion resistance?",
+      "answer": "Gamma-2 (tin–mercury) phase",
+      "pearl": "Copper preferentially forms Cu6Sn5, leaving little tin to form the weak, corrodible gamma-2 phase."
+    },
+    {
+      "id": "endo-mb2",
+      "topic": "Endodontics",
+      "question": "What is the most common anatomical reason for endodontic failure in a maxillary first molar?",
+      "answer": "Missed second mesiobuccal canal (MB2)",
+      "pearl": "Look palatal to MB1, along the groove running toward the palatal orifice. Magnification helps."
+    },
+    {
+      "id": "endo-edta",
+      "topic": "Endodontics",
+      "question": "Which irrigant removes the inorganic part of the smear layer?",
+      "answer": "EDTA (typically 17%)",
+      "pearl": "NaOCl dissolves organic tissue. Don't mix NaOCl with chlorhexidine: they form a brown precipitate."
+    },
+    {
+      "id": "endo-false-negative",
+      "topic": "Endodontics",
+      "question": "Name situations that can give a false-negative cold test.",
+      "answer": "Calcified canals, recent trauma, immature apex, full-coverage crowns",
+      "pearl": "Always test control teeth and confirm a negative response with a second test (e.g. EPT)."
+    },
+    {
+      "id": "endo-hypochlorite",
+      "topic": "Endodontics",
+      "question": "Severe pain, rapid swelling and bruising during irrigation suggest what complication?",
+      "answer": "Sodium hypochlorite extrusion (hypochlorite accident)",
+      "pearl": "Prevent it with side-vented needles, no binding in the canal and gentle, passive irrigation."
+    },
+    {
+      "id": "inst-gracey-1112",
+      "topic": "Instruments",
+      "question": "Which Gracey curette is designed for the mesial surfaces of posterior teeth?",
+      "answer": "Gracey 11/12",
+      "pearl": "Gracey 13/14 is for distal posterior surfaces. Gracey curettes have one cutting edge per end."
+    },
+    {
+      "id": "inst-universal-curette",
+      "topic": "Instruments",
+      "question": "How does a universal curette differ from a Gracey curette?",
+      "answer": "Two cutting edges, with the face at 90° to the terminal shank",
+      "pearl": "Gracey blades are offset about 70°, so only the lower edge cuts. Universals work on any surface."
+    },
+    {
+      "id": "inst-iso-file",
+      "topic": "Instruments",
+      "question": "What does an ISO size 25 endodontic file indicate?",
+      "answer": "A tip diameter of 0.25 mm",
+      "pearl": "Standard ISO hand files have a 0.02 taper: diameter grows 0.02 mm per mm along the blade."
+    },
+    {
+      "id": "inst-williams-probe",
+      "topic": "Instruments",
+      "question": "Which millimetre marks are missing on a Williams periodontal probe?",
+      "answer": "4 mm and 6 mm (marks at 1, 2, 3, 5, 7, 8, 9, 10)",
+      "pearl": "The gaps make readings faster to judge at a glance during charting."
+    }
+  ]
+}
+</script>
+<script type="application/json" id="data-anatomy">
+{
+  "_about": "Anatomy & Tooth Tap settings. Number prompts (FDI and Universal) are generated from `numberPromptTeeth`. Landmark prompts accept any tooth listed in `answers` (FDI numbers).",
+  "roundSeconds": 45,
+  "lives": 3,
+  "maxCombo": 3,
+  "pointsPerHit": 10,
+  "numberPromptTeeth": [
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+    "18",
+    "28",
+    "38",
+    "48"
+  ],
+  "landmarkPrompts": [
+    {
+      "prompt": "Tap a tooth most likely to show a Cusp of Carabelli",
+      "answers": [
+        "16",
+        "26"
+      ],
+      "topic": "Tooth Morphology"
+    },
+    {
+      "prompt": "Tap a tooth with the longest root in the mouth",
+      "answers": [
+        "13",
+        "23"
+      ],
+      "topic": "Tooth Morphology"
+    },
+    {
+      "prompt": "Tap the premolar that most often has two roots",
+      "answers": [
+        "14",
+        "24"
+      ],
+      "topic": "Tooth Morphology"
+    },
+    {
+      "prompt": "Tap a tooth where a missed MB2 canal is a classic cause of failure",
+      "answers": [
+        "16",
+        "26"
+      ],
+      "topic": "Endodontics"
+    },
+    {
+      "prompt": "The mental foramen usually lies near the apex of which tooth?",
+      "answers": [
+        "35",
+        "45"
+      ],
+      "topic": "Tooth Morphology"
+    },
+    {
+      "prompt": "Tap a tooth whose roots lie closest to the inferior alveolar canal",
+      "answers": [
+        "38",
+        "48"
+      ],
+      "topic": "Tooth Morphology"
+    },
+    {
+      "prompt": "Tap the most commonly impacted tooth",
+      "answers": [
+        "38",
+        "48"
+      ],
+      "topic": "Oral Pathology"
+    },
+    {
+      "prompt": "Tap the second most commonly impacted tooth",
+      "answers": [
+        "13",
+        "23"
+      ],
+      "topic": "Oral Pathology"
+    },
+    {
+      "prompt": "Tap the smallest permanent tooth",
+      "answers": [
+        "31",
+        "41"
+      ],
+      "topic": "Tooth Morphology"
+    },
+    {
+      "prompt": "Tap a molar with two mesial canals and usually one distal canal",
+      "answers": [
+        "36",
+        "46",
+        "37",
+        "47"
+      ],
+      "topic": "Endodontics"
+    },
+    {
+      "prompt": "Tap a premolar with a mesial crown concavity near the CEJ",
+      "answers": [
+        "14",
+        "24"
+      ],
+      "topic": "Tooth Morphology"
+    },
+    {
+      "prompt": "Tap a premolar that can have a three-cusp, Y-groove form",
+      "answers": [
+        "35",
+        "45"
+      ],
+      "topic": "Tooth Morphology"
+    }
+  ]
+}
+</script>
+<script type="application/json" id="data-detective">
+{
+  "_about": "Diagnosis Detective cases. `correct` is the zero-based index into `options`. XP rewards are set in progression.json.",
+  "cases": [
+    {
+      "id": "reversible-pulpitis",
+      "topic": "Endodontics",
+      "clues": [
+        "28-year-old reports sharp, brief pain on tooth 36 when drinking iced water. It stops as soon as the drink is swallowed.",
+        "Cold test: brief sharp response, gone within 2–3 s. EPT positive. Percussion and palpation non-tender.",
+        "Bitewing: moderate occluso-distal caries in dentine, clear of the pulp; lamina dura intact, PDL space normal."
+      ],
+      "options": [
+        "Reversible pulpitis: remove caries and restore",
+        "Acute apical abscess: incision and drainage",
+        "Pulp necrosis: root canal treatment",
+        "Vertical root fracture: extraction"
+      ],
+      "correct": 0,
+      "rationale": "Sharp pain that stops once the stimulus is removed, with no percussion tenderness and a normal apex, is reversible pulpitis."
+    },
+    {
+      "id": "irreversible-pulpitis",
+      "topic": "Endodontics",
+      "clues": [
+        "34-year-old has throbbing spontaneous pain on tooth 46 that wakes them at night and lingers after hot coffee.",
+        "Cold test: exaggerated pain lingering well beyond 30 s. Tender to percussion. Probing 2–3 mm all round.",
+        "Periapical: deep distal recurrent caries reaching the pulp horn with slight apical PDL widening."
+      ],
+      "options": [
+        "Dentine hypersensitivity: fluoride varnish",
+        "Symptomatic irreversible pulpitis: start endodontic treatment",
+        "Internal resorption: glass ionomer liner",
+        "Pericoronitis: chlorhexidine irrigation"
+      ],
+      "correct": 1,
+      "rationale": "Spontaneous night pain and lingering thermal pain point to symptomatic irreversible pulpitis; the tender percussion adds symptomatic apical periodontitis."
+    },
+    {
+      "id": "asymptomatic-ap",
+      "topic": "Endodontics",
+      "clues": [
+        "Symptom-free 26-year-old at a routine check mentions hitting the upper front teeth in a skateboarding fall six years ago.",
+        "Cold test and EPT on tooth 21: no response. Teeth 11 and 22 respond normally.",
+        "Periapical: well-circumscribed 5 mm radiolucency at the closed apex of tooth 21."
+      ],
+      "options": [
+        "Normal pulp: reassure and review in two years",
+        "Asymptomatic apical periodontitis: root canal treatment",
+        "Condensing osteitis: bone biopsy",
+        "Cracked tooth: orthodontic band"
+      ],
+      "correct": 1,
+      "rationale": "A non-responsive tooth with a periapical radiolucency and no symptoms is pulp necrosis with asymptomatic apical periodontitis."
+    },
+    {
+      "id": "cracked-tooth",
+      "topic": "Endodontics",
+      "clues": [
+        "42-year-old feels a sharp, momentary pain when releasing a bite on a hard seed over tooth 14, which has a large MOD amalgam.",
+        "Cold test: normal response. Bite test: sharp pain on release over the buccal cusp.",
+        "No periapical change. Transillumination shows a mesiodistal line stopping at the floor of the cavity."
+      ],
+      "options": [
+        "Cracked tooth: cuspal-coverage restoration",
+        "Necrotising gingivitis: metronidazole and debridement",
+        "External cervical resorption: surgical repair",
+        "Pericoronitis: operculectomy"
+      ],
+      "correct": 0,
+      "rationale": "Pain on release of biting in a heavily restored tooth with a vital pulp is the classic cracked-tooth picture; cuspal coverage splints the crack."
+    },
+    {
+      "id": "acute-apical-abscess",
+      "topic": "Endodontics",
+      "clues": [
+        "38-year-old has two days of severe throbbing pain and a swelling beside tooth 36. Afebrile, no trismus.",
+        "Cold test and EPT: no response. Exquisitely tender to percussion; fluctuant buccal swelling.",
+        "Periapical: diffuse radiolucency around the mesial and distal root apices."
+      ],
+      "options": [
+        "Acute apical abscess: drain and debride the canals",
+        "Reversible pulpitis: sedative dressing",
+        "Periodontal abscess: scaling only",
+        "Antibiotics alone, review in two weeks"
+      ],
+      "correct": 0,
+      "rationale": "Necrotic pulp, severe tenderness and a fluctuant swelling mean acute apical abscess. Source control comes first; antibiotics alone don't treat the cause."
+    },
+    {
+      "id": "periodontal-abscess",
+      "topic": "Oral Pathology",
+      "clues": [
+        "51-year-old with known periodontitis notices a tender gum swelling beside tooth 46.",
+        "Cold test: normal response. Probing: 8 mm pocket at the swelling, with pus on pressure.",
+        "Radiograph: vertical bone loss along the mesial root; apex looks normal."
+      ],
+      "options": [
+        "Acute apical abscess: root canal treatment",
+        "Periodontal abscess: drain through the pocket and debride",
+        "Dentigerous cyst: enucleation",
+        "Vertical root fracture: immediate extraction"
+      ],
+      "correct": 1,
+      "rationale": "A vital pulp with a deep pocket draining pus and lateral bone loss points to a periodontal abscess, not an endodontic one."
+    },
+    {
+      "id": "pericoronitis",
+      "topic": "Oral Pathology",
+      "clues": [
+        "21-year-old has pain behind the lower left back teeth and a bad taste for three days.",
+        "Swollen, red operculum over a partially erupted tooth 38; slight trismus. Tooth 37 responds normally to cold.",
+        "Radiograph: tooth 38 partly erupted and vertically positioned, with a normal follicular space."
+      ],
+      "options": [
+        "Pericoronitis: irrigate and debride under the operculum",
+        "Irreversible pulpitis of 37: root canal treatment",
+        "Odontogenic keratocyst: enucleation",
+        "Dry socket: alveogyl dressing"
+      ],
+      "correct": 0,
+      "rationale": "Inflamed soft tissue over a partially erupted third molar is pericoronitis. Local measures first; antibiotics if there is systemic spread."
+    }
+  ]
+}
+</script>
+<script type="application/json" id="data-match">
+{
+  "_about": "Instrument & Material Match decks. Each deck is one round; each pair needs a unique `id` within its deck.",
+  "decks": [
+    {
+      "id": "deck-endo",
+      "name": "Endo & pulp essentials",
+      "pairs": [
+        {
+          "id": "gates",
+          "item": "Gates-Glidden drill",
+          "use": "Coronal flaring of canal orifices",
+          "topic": "Instruments"
+        },
+        {
+          "id": "caoh",
+          "item": "Calcium hydroxide liner",
+          "use": "Indirect pulp capping and reparative dentine",
+          "topic": "Dental Materials"
+        },
+        {
+          "id": "gracey1314",
+          "item": "Gracey 13/14 curette",
+          "use": "Subgingival scaling of distal posterior surfaces",
+          "topic": "Instruments"
+        },
+        {
+          "id": "mta",
+          "item": "Mineral trioxide aggregate (MTA)",
+          "use": "Root-end filling and perforation repair",
+          "topic": "Dental Materials"
+        }
+      ]
+    },
+    {
+      "id": "deck-restorative",
+      "name": "Restorative toolkit",
+      "pairs": [
+        {
+          "id": "roundbur",
+          "item": "Low-speed round bur",
+          "use": "Removing soft carious dentine near the pulp",
+          "topic": "Instruments"
+        },
+        {
+          "id": "biodentine",
+          "item": "Biodentine (tricalcium silicate)",
+          "use": "Bioactive dentine substitute for pulpotomy",
+          "topic": "Dental Materials"
+        },
+        {
+          "id": "excavator",
+          "item": "Spoon excavator",
+          "use": "Hand removal of soft caries and temporary fillings",
+          "topic": "Instruments"
+        },
+        {
+          "id": "clamp",
+          "item": "Rubber dam clamp #206",
+          "use": "Isolating a premolar",
+          "topic": "Instruments"
+        }
+      ]
+    },
+    {
+      "id": "deck-surgical",
+      "name": "Bonding & surgical",
+      "pairs": [
+        {
+          "id": "zoe",
+          "item": "Zinc oxide eugenol",
+          "use": "Sedative temporary filling (not under composite)",
+          "topic": "Dental Materials"
+        },
+        {
+          "id": "hf",
+          "item": "Hydrofluoric acid gel",
+          "use": "Etching glass ceramics before silane",
+          "topic": "Dental Materials"
+        },
+        {
+          "id": "periosteal",
+          "item": "Periosteal elevator",
+          "use": "Reflecting a mucoperiosteal flap",
+          "topic": "Instruments"
+        },
+        {
+          "id": "apexlocator",
+          "item": "Apex locator",
+          "use": "Electronic working-length measurement",
+          "topic": "Endodontics"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="application/json" id="data-progression">
+{
+  "_about": "XP rewards, daily goal, ranks and badges. A badge is earned when the named stat reaches `gte`.",
+  "dailyGoalXP": 80,
+  "topicMasteryTarget": 20,
+  "rewards": {
+    "flashcardMastered": 15,
+    "deckComplete": 25,
+    "toothTapMin": 10,
+    "toothTapMax": 45,
+    "detectiveMaster": 50,
+    "detectivePerClue": 15,
+    "detectivePerMiss": 10,
+    "detectiveMin": 15,
+    "matchPair": 5,
+    "matchRoundFlawless": 30,
+    "matchRound": 20
+  },
+  "ranks": [
+    {
+      "minXP": 0,
+      "name": "Clinical Cadet",
+      "emoji": "🎓"
+    },
+    {
+      "minXP": 150,
+      "name": "Molar Master",
+      "emoji": "🦷"
+    },
+    {
+      "minXP": 400,
+      "name": "Endo Virtuoso",
+      "emoji": "🔬"
+    },
+    {
+      "minXP": 800,
+      "name": "Crown Sovereign",
+      "emoji": "👑"
+    },
+    {
+      "minXP": 1500,
+      "name": "Pulp Professor",
+      "emoji": "✨"
+    }
+  ],
+  "badges": [
+    {
+      "id": "first-pearl",
+      "emoji": "🦪",
+      "label": "First Pearl",
+      "description": "Master your first flashcard",
+      "stat": "cardsMastered",
+      "gte": 1
+    },
+    {
+      "id": "deck-clear",
+      "emoji": "🗂️",
+      "label": "Deck Cleared",
+      "description": "Master every flashcard",
+      "stat": "decksCompleted",
+      "gte": 1
+    },
+    {
+      "id": "combo-3",
+      "emoji": "🔥",
+      "label": "Triple Combo",
+      "description": "Reach a 3x combo in Tooth Tap",
+      "stat": "maxCombo",
+      "gte": 3
+    },
+    {
+      "id": "arch-ace",
+      "emoji": "🎯",
+      "label": "Arch Ace",
+      "description": "Score 100+ in one Tooth Tap round",
+      "stat": "bestToothTap",
+      "gte": 100
+    },
+    {
+      "id": "master-detective",
+      "emoji": "🔎",
+      "label": "Master Detective",
+      "description": "Solve a case on Clue 1",
+      "stat": "masterSolves",
+      "gte": 1
+    },
+    {
+      "id": "case-closer",
+      "emoji": "📁",
+      "label": "Case Closer",
+      "description": "Solve 5 detective cases",
+      "stat": "casesSolved",
+      "gte": 5
+    },
+    {
+      "id": "flawless-match",
+      "emoji": "⚡",
+      "label": "Flawless Snap",
+      "description": "Clear a match round without a mistake",
+      "stat": "flawlessRounds",
+      "gte": 1
+    },
+    {
+      "id": "streak-3",
+      "emoji": "📅",
+      "label": "3-Day Streak",
+      "description": "Study three days in a row",
+      "stat": "streak",
+      "gte": 3
+    },
+    {
+      "id": "streak-7",
+      "emoji": "🏆",
+      "label": "Week Warrior",
+      "description": "Study seven days in a row",
+      "stat": "streak",
+      "gte": 7
+    }
+  ]
+}
+</script>
+
+<script>
+(() => {
+'use strict';
+
+/* ------------------------------------------------------------------ *
+ * Helpers & content
+ * ------------------------------------------------------------------ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const readJSON = id => JSON.parse(document.getElementById(id).textContent);
+const clone = o => JSON.parse(JSON.stringify(o));
+const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const reflow = el => { void el.offsetWidth; };
+const anim = (el, cls) => { if (!el) return; el.classList.remove(cls); reflow(el); el.classList.add(cls); };
+
+const D = {
+  intake: readJSON('data-intake'), triage: readJSON('data-triage'), protocols: readJSON('data-protocols'),
+  cards: readJSON('data-flashcards'), anatomy: readJSON('data-anatomy'), detective: readJSON('data-detective'),
+  match: readJSON('data-match'), prog: readJSON('data-progression')
+};
+const PROTO = Object.fromEntries(D.protocols.protocols.map(p => [p.id, p]));
+const F = D.intake.fields;
+const optLabel = (field, id) => (F[field]?.options.find(o => o.id === id) || {}).label || id;
+const ageLabel = id => (D.intake.ageBands.find(a => a.id === id) || {}).label || id;
+
+/* Local date (never UTC) */
+const dayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const yesterdayStr = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayStr(d); };
+const niceDate = ts => new Date(ts).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+
+/* ------------------------------------------------------------------ *
+ * Persistence (localStorage, with in-memory fallback)
+ * ------------------------------------------------------------------ */
+const KEY = 'dentospark.v1';
+const BLANK = {
+  ack: false, sound: true, mode: 'dentist',
+  xp: 0, streak: 0, lastStudyDay: null, todayDate: null, todayXP: 0,
+  mastered: [], deckBonus: false, topics: {}, stats: {}, badges: [],
+  detIdx: 0, matchDeck: 0, deckFilter: 'all',
+  drafts: {}, currentCaseId: null
+};
+let S;
+try { S = Object.assign(clone(BLANK), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = clone(BLANK); }
+let storageWarned = false;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { if (!storageWarned) { storageWarned = true; toast('Could not save to this browser (storage full or blocked). Try removing the attached image.', 'plum'); } }
+}
+// Day rollover
+(function rollDay() {
+  const today = dayStr();
+  if (S.todayDate !== today) { S.todayDate = today; S.todayXP = 0; }
+  if (S.lastStudyDay && S.lastStudyDay !== today && S.lastStudyDay !== yesterdayStr()) S.streak = 0;
+  S.stats.streak = S.streak;
+})();
+
+/* ------------------------------------------------------------------ *
+ * FX: Web Audio, toasts, +XP bursts, confetti
+ * ------------------------------------------------------------------ */
+let audioCtx = null;
+function sfx(type) {
+  if (!S.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    const seq = (type_, notes, vol, dur) => {
+      osc.type = type_; notes.forEach(([f, t]) => osc.frequency.setValueAtTime(f, now + t));
+      gain.gain.setValueAtTime(vol, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.start(now); osc.stop(now + dur);
+    };
+    if (type === 'pop') { osc.type = 'sine'; osc.frequency.setValueAtTime(420, now); osc.frequency.exponentialRampToValueAtTime(760, now + .09); gain.gain.setValueAtTime(.14, now); gain.gain.exponentialRampToValueAtTime(.001, now + .1); osc.start(now); osc.stop(now + .1); }
+    else if (type === 'success') seq('triangle', [[523.25, 0], [659.25, .07], [783.99, .14]], .16, .28);
+    else if (type === 'fanfare') seq('triangle', [[523.25, 0], [659.25, .08], [783.99, .16], [1046.5, .24]], .18, .45);
+    else if (type === 'error') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(210, now); osc.frequency.linearRampToValueAtTime(145, now + .18); gain.gain.setValueAtTime(.08, now); gain.gain.exponentialRampToValueAtTime(.001, now + .2); osc.start(now); osc.stop(now + .2); }
+  } catch (e) { /* audio blocked: stay silent */ }
+}
+function renderSound() {
+  $$('.sound-icon').forEach(el => el.textContent = S.sound ? '🔊' : '🔇');
+  $$('.sound-label').forEach(el => el.textContent = S.sound ? 'SFX on' : 'SFX off');
+  $$('[data-action="sound"]').forEach(el => el.setAttribute('aria-pressed', String(S.sound)));
+}
+
+function toast(msg, tone = 'aqua') {
+  const t = document.createElement('div');
+  const tones = { aqua: 'bg-aqua text-white', gold: 'bg-gold text-ink', plum: 'bg-ink text-white border border-gold' };
+  t.className = `${tones[tone] || tones.plum} max-w-sm px-4 py-3 rounded-2xl shadow-bubbly font-display font-extrabold text-sm transition-all duration-300 translate-y-2 opacity-0`;
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  requestAnimationFrame(() => t.classList.remove('translate-y-2', 'opacity-0'));
+  setTimeout(() => { t.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => t.remove(), 300); }, 2800);
+}
+
+function burst(text, evt, variant = 'gold') {
+  const el = document.createElement('div');
+  const styles = { gold: 'bg-gold text-ink border-2 border-white', aqua: 'bg-aqua text-white border-2 border-white', plum: 'bg-ink text-gold border-2 border-gold' };
+  el.className = `xp-burst px-3.5 py-1.5 rounded-full font-display font-black text-sm shadow-bubbly ${styles[variant] || styles.gold}`;
+  el.textContent = text;
+  const x = evt && evt.clientX ? evt.clientX : window.innerWidth / 2;
+  const y = evt && evt.clientY ? evt.clientY - 14 : 150;
+  el.style.left = `${Math.min(Math.max(x, 90), window.innerWidth - 90)}px`;
+  el.style.top = `${y}px`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+}
+
+function confetti() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = $('#confetti'), ctx = c.getContext('2d');
+  c.width = window.innerWidth; c.height = window.innerHeight;
+  const palette = ['#12B5C9', '#D4AF6A', '#4A1942', '#F6E8E6', '#38D9EC'];
+  const ps = Array.from({ length: 70 }, () => ({
+    x: c.width * (.25 + Math.random() * .5), y: c.height * .35,
+    vx: (Math.random() - .5) * 11, vy: -4 - Math.random() * 8, s: 6 + Math.random() * 6,
+    col: pick(palette), r: Math.random() * 6.28, vr: (Math.random() - .5) * .25, life: 75 + Math.random() * 25
+  }));
+  (function frame() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    let alive = false;
+    ps.forEach(p => {
+      if (p.life <= 0) return; alive = true;
+      p.x += p.vx; p.y += p.vy; p.vy += .32; p.r += p.vr; p.life--;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.col;
+      ctx.globalAlpha = Math.max(0, p.life / 85); ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .65); ctx.restore();
+    });
+    if (alive) requestAnimationFrame(frame); else ctx.clearRect(0, 0, c.width, c.height);
+  })();
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    try {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch (e2) { return false; }
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Teeth (FDI ↔ Universal)
+ * ------------------------------------------------------------------ */
+const universal = f => { const q = +f[0], n = +f[1]; return q === 1 ? 9 - n : q === 2 ? 8 + n : q === 3 ? 25 - n : 24 + n; };
+const toothName = f => `${D.intake.quadrants[f[0]]} ${D.intake.toothPositions[f[1]]}`;
+const quadTeeth = q => [1, 2, 3, 4, 5, 6, 7, 8].map(n => `${q}${n}`);
+// Dentist's view of the patient: patient's right on viewer's left
+const VIEW_UPPER = [...quadTeeth(1).reverse(), ...quadTeeth(2)];
+const VIEW_LOWER = [...quadTeeth(4).reverse(), ...quadTeeth(3)];
+
+/* ------------------------------------------------------------------ *
+ * PHI scanner — flags likely identifiers in free text
+ * ------------------------------------------------------------------ */
+const PHI_CHECKS = [
+  { label: 'an email address', test: t => /[\w.+-]+@[\w-]+\.[\w.]+/.test(t) },
+  { label: 'a phone or ID-like number', test: t => (t.match(/\+?\d[\d\s().-]{7,}\d/g) || []).some(m => m.replace(/\D/g, '').length >= 9) },
+  { label: 'a calendar date (possible birth date)', test: t => /\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/.test(t) || /\b(19|20)\d{2}[\/.-]\d{1,2}[\/.-]\d{1,2}\b/.test(t) || /\b\d{1,2}(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(19|20)\d{2}\b/i.test(t) },
+  { label: 'an identifier keyword (DOB, Aadhaar, passport, MRN, address…)', test: t => /\b(d\.?o\.?b\.?|date of birth|born on|aadhaa?r|passport|ssn|social security|nhs (no|number)|mrn|medical record|hospital no|address|mobile|phone|contact no)\b/i.test(t) },
+  { label: 'a possible patient name', test: t => /\b(?:[Mm]rs?|[Mm]s|[Mm]iss|[Mm]aster|[Pp]atient [Nn]ame|[Nn]ame)\s*[:.]?\s+[A-Z][a-z]{2,}/.test(t) }
+];
+const phiScan = text => PHI_CHECKS.filter(c => c.test(text || '')).map(c => c.label);
+
+function phiBox(text, overrideText, overrideAction) {
+  const hits = phiScan(text);
+  if (!hits.length) return '';
+  const accepted = overrideText === text;
+  if (accepted) return `<p class="text-xs font-bold text-inkMuted">✓ You confirmed this text contains no patient identifiers.</p>`;
+  return `<div class="rounded-2xl border-2 border-ink bg-sand p-3.5 text-sm text-ink space-y-2" role="alert">
+    <p><strong class="font-display">⚠️ Possible patient identifier:</strong> this looks like it contains ${esc(hits.join(', '))}. Remove it before continuing.</p>
+    <button data-action="${overrideAction}" class="text-xs font-bold underline min-h-[36px]">It's clinical data, not an identifier, continue</button>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ *
+ * Triage engine — evaluates triage-rules.json against the case
+ * ------------------------------------------------------------------ */
+function condTrue(c, cs) {
+  const v = cs[c.field];
+  const arr = Array.isArray(v) ? v : [v];
+  return arr.some(x => c.in.includes(x));
+}
+function ruleFires(r, cs) {
+  const w = r.when || {};
+  if (w.all && !w.all.every(c => condTrue(c, cs))) return false;
+  if (w.any && !w.any.some(c => condTrue(c, cs))) return false;
+  if (w.none && w.none.some(c => condTrue(c, cs))) return false;
+  return true;
+}
+function evaluate(cs) {
+  const P = D.triage.priorities;
+  const fired = D.triage.rules.filter(r => ruleFires(r, cs)).sort((a, b) => P[b.priority].level - P[a.priority].level);
+  const list = fired.length ? fired : [Object.assign({ id: 'fallback', protocols: [] }, D.triage.fallback)];
+  const top = list[0].priority;
+  const uniq = a => [...new Set(a.filter(Boolean))];
+  const protoCount = {};
+  list.forEach(r => (r.protocols || []).forEach(p => protoCount[p] = (protoCount[p] || 0) + 1));
+  return {
+    priority: top, meta: P[top], rules: list,
+    flags: list.map(r => ({ text: r.flag, priority: r.priority })),
+    differentials: uniq(list.map(r => r.differential)),
+    nextSteps: uniq(list.map(r => r.nextStep)),
+    protocols: Object.keys(protoCount).sort((a, b) => protoCount[b] - protoCount[a])
+  };
+}
+const TONE = {
+  aqua: { border: 'border-aqua', pill: 'bg-aqua text-white shadow-tactileAqua', dot: 'bg-aqua' },
+  gold: { border: 'border-gold', pill: 'bg-gold text-ink shadow-tactileGold', dot: 'bg-gold' },
+  plum: { border: 'border-ink', pill: 'bg-ink text-gold shadow-tactile', dot: 'bg-ink' }
+};
+const toneOf = pid => TONE[D.triage.priorities[pid].tone] || TONE.aqua;
+
+/* ------------------------------------------------------------------ *
+ * MODULE A — case state
+ * ------------------------------------------------------------------ */
+const ui = { dStep: 1, sub: 1, protoSel: null, protoView: 'single', cmpA: 'endo', cmpB: 'crown', delArm: null };
+const SUB_TITLES = ['Tooth & patient cohort', 'Findings & symptoms', 'Pulp & periodontal tests', 'Imaging & systemic signs'];
+let C;
+
+function genCaseId() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const buf = new Uint32Array(6);
+  (window.crypto || window.msCrypto).getRandomValues(buf);
+  const s = [...buf].map(n => chars[n % chars.length]).join('');
+  return `DS-${s.slice(0, 3)}-${s.slice(3)}`;
+}
+function newCase() {
+  return Object.assign(clone(D.intake.defaults), {
+    id: genCaseId(), created: Date.now(), updated: Date.now(),
+    image: null, useSample: false, imageAck: false, phiOk: '', peerQ: '', peerOk: '', attached: []
+  });
+}
+function loadCase() {
+  C = (S.currentCaseId && S.drafts[S.currentCaseId]) ? S.drafts[S.currentCaseId] : newCase();
+  S.currentCaseId = C.id;
+}
+let saveTimer = null;
+function persistCase(debounce) {
+  const go = () => {
+    C.updated = Date.now(); S.drafts[C.id] = C; S.currentCaseId = C.id; save();
+    $('#case-saved').textContent = '· saved';
+    renderDraftCount();
+  };
+  clearTimeout(saveTimer);
+  if (debounce) saveTimer = setTimeout(go, 400); else go();
+}
+function renderDraftCount() { $('#draft-count').textContent = Object.keys(S.drafts).length; }
+
+/* ------------------------------------------------------------------ *
+ * MODULE A — rendering
+ * ------------------------------------------------------------------ */
+function renderOptGroup(field) {
+  const box = $(`[data-group="${field}"]`);
+  if (!box) return;
+  if (field === 'ageBand') {
+    box.innerHTML = D.intake.ageBands.map(a => `<button data-action="opt" data-field="ageBand" data-val="${esc(a.id)}" aria-pressed="${C.ageBand === a.id}" class="chip ${C.ageBand === a.id ? 'chip-on' : ''}">${esc(a.label)}</button>`).join('');
+    return;
+  }
+  const f = F[field];
+  if (f.multi) {
+    box.innerHTML = f.options.map(o => {
+      const on = (C[field] || []).includes(o.id);
+      return `<button data-action="opt" data-field="${field}" data-val="${esc(o.id)}" aria-pressed="${on}" class="chip ${on ? 'chip-on' : ''}">${on ? '✓ ' : ''}${esc(o.label)}</button>`;
+    }).join('');
+  } else {
+    box.innerHTML = f.options.map(o => {
+      const on = C[field] === o.id;
+      return `<button data-action="opt" data-field="${field}" data-val="${esc(o.id)}" aria-pressed="${on}" class="opt ${on ? 'opt-on' : ''}"><span class="mr-1.5">${on ? '●' : '○'}</span>${esc(o.label)}</button>`;
+    }).join('');
+  }
+}
+
+function renderToothPicker() {
+  const quad = (q, label, order) => `
+    <div class="bg-sand/60 rounded-2xl p-2.5 border border-sandDark">
+      <p class="text-[11px] font-extrabold uppercase tracking-wider text-inkMuted mb-1.5 px-1">${label}</p>
+      <div class="grid grid-cols-8 gap-1">
+        ${order.map(t => `<button data-action="tooth" data-val="${t}" aria-pressed="${C.tooth === t}" aria-label="Tooth ${t}, ${esc(toothName(t))}"
+          class="btn-tactile min-h-[44px] rounded-xl border-2 font-display font-black text-sm ${C.tooth === t ? 'bg-aqua border-aqua text-white shadow-tactileAqua' : 'bg-white border-sandDark text-ink hover:border-aqua'}">${t}</button>`).join('')}
+      </div>
+    </div>`;
+  $('#tooth-picker').innerHTML =
+    quad(1, 'Q1 · Maxillary right', quadTeeth(1).reverse()) + quad(2, 'Q2 · Maxillary left', quadTeeth(2)) +
+    quad(4, 'Q4 · Mandibular right', quadTeeth(4).reverse()) + quad(3, 'Q3 · Mandibular left', quadTeeth(3));
+  $('#tooth-readout').textContent = `FDI ${C.tooth} · Universal #${universal(C.tooth)} · ${toothName(C.tooth)}`;
+}
+
+const SAMPLE_PA = `<svg viewBox="0 0 120 100" class="w-full h-full" aria-label="Sample periapical illustration"><defs><radialGradient id="lg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#0f172a" stop-opacity=".95"/><stop offset="100%" stop-color="#475569" stop-opacity=".2"/></radialGradient></defs><rect width="120" height="100" fill="#0f172a"/><rect x="0" y="38" width="120" height="62" fill="#334155"/><path d="M18 18 Q28 12 36 18 L34 65 Q28 72 22 65 Z" fill="#94a3b8" opacity=".65"/><path d="M46 16 Q65 10 84 16 L82 42 L48 42 Z" fill="#cbd5e1"/><path d="M52 15 L78 15 L75 30 L55 30 Z" fill="#f8fafc"/><circle cx="74" cy="33" r="6" fill="#1e293b"/><path d="M50 42 L46 80 Q50 84 54 78 L62 52 L72 79 Q76 84 80 78 L80 42 Z" fill="#94a3b8"/><line x1="53" y1="35" x2="50" y2="76" stroke="#1e293b" stroke-width="2"/><line x1="74" y1="35" x2="76" y2="76" stroke="#1e293b" stroke-width="2"/><circle cx="76" cy="80" r="11" fill="url(#lg)" stroke="#D4AF6A" stroke-dasharray="2 2"/></svg>`;
+
+function renderImageBox() {
+  const has = C.image || C.useSample;
+  $('#image-box').innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="eyebrow !text-ink">De-identified radiograph or photo (optional)</p>
+      ${has ? `<button data-action="img-remove" class="text-xs font-bold underline min-h-[36px]">Remove image</button>` : ''}
+    </div>
+    ${has ? `
+      <div class="bg-ink rounded-2xl p-3 flex items-center gap-4 text-white">
+        <div class="w-28 h-24 shrink-0 rounded-xl overflow-hidden border border-white/20 bg-black flex items-center justify-center">
+          ${C.image ? `<img src="${C.image}" alt="Attached de-identified image" class="w-full h-full object-contain">` : SAMPLE_PA}
+        </div>
+        <div class="text-xs space-y-1">
+          <p class="font-bold text-gold">${C.image ? `IMG-${esc(C.id)}.jpg` : 'Sample PA illustration'}</p>
+          <p class="text-sand/80">${C.image ? 'Re-encoded in this browser: file name and EXIF/metadata removed.' : 'Placeholder for demos and teaching.'}</p>
+          <p class="text-aqua font-semibold">✓ Will appear on the case card</p>
+        </div>
+      </div>` : `
+      <label class="flex items-start gap-3 text-sm text-ink cursor-pointer">
+        <input type="checkbox" id="img-ack" class="mt-1 w-5 h-5 accent-[#12B5C9]" ${C.imageAck ? 'checked' : ''}>
+        <span>I have cropped or removed any patient name, date, ID or clinic label burned into the image.</span>
+      </label>
+      <div class="flex flex-wrap gap-2">
+        <label class="btn-aqua cursor-pointer ${C.imageAck ? '' : 'opacity-50 pointer-events-none'}">
+          📎 Choose image<input type="file" id="img-input" accept="image/*" class="sr-only" ${C.imageAck ? '' : 'disabled'}>
+        </label>
+        <button data-action="img-sample" class="btn-ghost">Use sample PA illustration</button>
+      </div>
+      <p class="text-xs text-inkMuted">JPG, PNG or WebP. Export DICOM files to an image first. Images never leave this device.</p>`}
+  `;
+}
+
+function subValid(n) {
+  if (n === 2) return !phiScan(C.findings).length || C.phiOk === C.findings;
+  return true;
+}
+function renderIntake() {
+  $('#sub-eyebrow').textContent = `Intake ${ui.sub} of 4`;
+  $('#sub-title').textContent = SUB_TITLES[ui.sub - 1];
+  $('#sub-dots').innerHTML = [1, 2, 3, 4].map(n => `<span class="h-2.5 rounded-full transition-all ${n === ui.sub ? 'w-8 bg-aqua' : n < ui.sub ? 'w-2.5 bg-gold' : 'w-2.5 bg-sandDark'}"></span>`).join('');
+  $$('[data-sub]').forEach(el => el.hidden = +el.dataset.sub !== ui.sub);
+  if (ui.sub === 1) { renderToothPicker(); renderOptGroup('ageBand'); }
+  if (ui.sub === 2) { if ($('#findings').value !== C.findings) $('#findings').value = C.findings; renderOptGroup('symptoms'); renderPhiFindings(); }
+  if (ui.sub === 3) ['pulp', 'percussion', 'probing', 'mobility'].forEach(renderOptGroup);
+  if (ui.sub === 4) { ['radiograph', 'structure', 'systemic'].forEach(renderOptGroup); renderImageBox(); }
+  $('#sub-prev').disabled = ui.sub === 1;
+  $('#sub-next').textContent = ui.sub === 4 ? 'Run triage →' : 'Next →';
+  $('#sub-next').disabled = !subValid(ui.sub);
+}
+function renderPhiFindings() {
+  $('#phi-findings').innerHTML = phiBox(C.findings, C.phiOk, 'phi-ok-findings');
+  if (ui.sub === 2) $('#sub-next').disabled = !subValid(2);
+}
+
+function renderTriage() {
+  const r = evaluate(C), t = toneOf(r.priority);
+  const PR = D.triage.priorities;
+  $('#triage-card').className = `rounded-3xl p-5 sm:p-7 border-2 shadow-bubbly bg-white ${t.border}`;
+  $('#triage-card').innerHTML = `
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-sandDark pb-5">
+      <div>
+        <p class="eyebrow">Rule-based priority · FDI ${esc(C.tooth)} · ${esc(ageLabel(C.ageBand))}</p>
+        <h3 class="font-display font-black text-2xl sm:text-3xl text-ink mt-1 leading-tight">${esc(r.meta.label)}</h3>
+        <p class="text-sm text-inkMuted mt-1">Suggested timeframe: <strong class="text-ink">${esc(r.meta.timeframe)}</strong></p>
+      </div>
+      <div class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-display font-black text-sm uppercase tracking-wide self-start md:self-center ${t.pill}">${r.meta.emoji} ${esc(r.meta.label)}</div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5">
+      <div>
+        <h4 class="eyebrow mb-2.5">Flagged findings (${r.flags.length})</h4>
+        <ul class="space-y-2 text-sm text-ink">
+          ${r.flags.map(f => `<li class="flex items-start gap-2.5"><span class="mt-1.5 w-2.5 h-2.5 rounded-full shrink-0 ${toneOf(f.priority).dot}" title="${esc(PR[f.priority].label)}"></span><span>${esc(f.text)}</span></li>`).join('')}
+        </ul>
+        <h4 class="eyebrow mt-5 mb-2">Differentials to consider</h4>
+        <ul class="space-y-1.5 text-sm text-ink list-disc pl-5">${r.differentials.map(d => `<li>${esc(d)}</li>`).join('')}</ul>
+      </div>
+      <div class="bg-cream rounded-2xl p-4 border border-sandDark">
+        <h4 class="eyebrow mb-2">Suggested next steps</h4>
+        <ol class="space-y-2 text-sm text-ink list-decimal pl-5 leading-relaxed">${r.nextSteps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+        ${r.protocols.length ? `<p class="eyebrow mt-4 mb-2">Related reference sheets</p>
+        <div class="flex flex-wrap gap-2">${r.protocols.map(p => `<button data-action="proto-pick" data-id="${p}" class="chip">★ ${esc(PROTO[p].name)}</button>`).join('')}</div>` : ''}
+      </div>
+    </div>
+    <p class="text-xs text-inkMuted mt-5 pt-4 border-t border-sandDark">Decision support only, generated from editable rules. Confirm with full clinical examination; the treating dentist decides.</p>`;
+  if (!ui.protoSel) ui.protoSel = r.protocols[0] || 'endo';
+  renderProtocols(r);
+}
+
+function protoSections(p) {
+  return [['✓ Indications', 'text-aquaDark', p.indications], ['✕ Contraindications', 'text-ink', p.contraindications],
+    ['⇄ Alternatives', 'text-goldDark', p.alternatives], ['🎯 Key checkpoints', 'text-ink', p.checkpoints]];
+}
+function renderProtocols(r) {
+  r = r || evaluate(C);
+  $$('.proto-view').forEach(b => {
+    const on = b.dataset.view === ui.protoView;
+    b.className = `proto-view px-4 min-h-[40px] rounded-full font-display font-extrabold text-sm ${on ? 'bg-ink text-white' : 'text-inkMuted'}`;
+    b.setAttribute('aria-pressed', on);
+  });
+  const star = id => r.protocols.includes(id) ? '★ ' : '';
+  if (ui.protoView === 'single') {
+    const p = PROTO[ui.protoSel] || D.protocols.protocols[0];
+    const attached = C.attached.includes(p.id);
+    $('#proto-body').innerHTML = `
+      <div class="flex flex-wrap gap-2 mb-4">
+        ${D.protocols.protocols.map(x => `<button data-action="proto-pick" data-id="${x.id}" aria-pressed="${x.id === p.id}" class="px-4 min-h-[40px] rounded-full text-sm font-display font-extrabold ${x.id === p.id ? 'bg-ink text-white' : 'bg-sand text-ink hover:bg-sandDark'}">${star(x.id)}${esc(x.name)}</button>`).join('')}
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <p class="text-sm text-ink max-w-2xl">${esc(p.summary)}</p>
+        <button data-action="proto-attach" data-id="${p.id}" class="${attached ? 'btn-gold' : 'btn-ghost'}">${attached ? '✓ On case card' : '＋ Add to case card'}</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        ${protoSections(p).map(([h, c, items]) => `<div class="bg-cream p-4 rounded-2xl border border-sandDark"><p class="text-xs font-extrabold uppercase ${c} mb-1.5">${h}</p><ul class="text-sm text-ink space-y-1 list-disc pl-4 leading-relaxed">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}
+      </div>`;
+  } else {
+    const opts = sel => D.protocols.protocols.map(x => `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${star(x.id)}${esc(x.name)}</option>`).join('');
+    const A = PROTO[ui.cmpA], B = PROTO[ui.cmpB];
+    const rows = [['Summary', [A.summary], [B.summary]], ...protoSections(A).map(([h], i) => [h, protoSections(A)[i][2], protoSections(B)[i][2]])];
+    const cell = items => `<ul class="space-y-1 list-disc pl-4">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`;
+    $('#proto-body').innerHTML = `
+      <div class="grid grid-cols-2 gap-2 sm:gap-3 mb-3">
+        <select id="cmp-a" class="rounded-2xl bg-sand border-2 border-sandDark px-3 min-h-[44px] text-base font-bold" aria-label="Protocol A">${opts(ui.cmpA)}</select>
+        <select id="cmp-b" class="rounded-2xl bg-sand border-2 border-sandDark px-3 min-h-[44px] text-base font-bold" aria-label="Protocol B">${opts(ui.cmpB)}</select>
+      </div>
+      <div class="space-y-3">
+        ${rows.map(([h, a, b]) => `<div class="rounded-2xl border border-sandDark overflow-hidden">
+          <p class="bg-sand px-4 py-2 text-xs font-extrabold uppercase text-ink">${h}</p>
+          <div class="grid grid-cols-2 divide-x divide-sandDark text-sm text-ink leading-relaxed">
+            <div class="p-3 sm:p-4">${cell(a)}</div><div class="p-3 sm:p-4">${cell(b)}</div>
+          </div></div>`).join('')}
+      </div>
+      <div class="flex flex-wrap gap-2 mt-3">
+        ${[A, B].map(p => `<button data-action="proto-attach" data-id="${p.id}" class="${C.attached.includes(p.id) ? 'btn-gold' : 'btn-ghost'}">${C.attached.includes(p.id) ? '✓' : '＋'} ${esc(p.short)} on case card</button>`).join('')}
+      </div>`;
+  }
+}
+
+function caseSummaryText() {
+  const r = evaluate(C);
+  const lines = [
+    `DENTOSPARK PEER CONSULTATION BRIEF · ${C.id}`,
+    `De-identified · Priority: ${r.meta.label} (${r.meta.timeframe})`,
+    `Tooth: FDI ${C.tooth} / Universal #${universal(C.tooth)} — ${toothName(C.tooth)} · Cohort: ${ageLabel(C.ageBand)}`,
+    C.findings ? `Findings: ${C.findings}` : '',
+    C.symptoms.length ? `Symptoms: ${C.symptoms.map(s => optLabel('symptoms', s)).join('; ')}` : '',
+    `Tests: Pulp ${optLabel('pulp', C.pulp)} | Percussion ${optLabel('percussion', C.percussion)} | Probing ${optLabel('probing', C.probing)} | Mobility ${optLabel('mobility', C.mobility)}`,
+    `Imaging: ${C.radiograph.length ? C.radiograph.map(s => optLabel('radiograph', s)).join('; ') : 'none recorded'}`,
+    `Structure: ${optLabel('structure', C.structure)} · Systemic: ${optLabel('systemic', C.systemic)}`,
+    `Flags: ${r.flags.map(f => f.text).join('; ')}`,
+    `Differentials: ${r.differentials.join('; ')}`,
+    `Next steps: ${r.nextSteps.join(' | ')}`,
+    C.attached.length ? `Reference protocols: ${C.attached.map(id => PROTO[id].name).join(', ')}` : '',
+    C.peerQ ? `Question for reviewer: ${C.peerQ}` : '',
+    `Peer/educational reference only. The treating licensed dentist retains full clinical responsibility.`
+  ];
+  return lines.filter(Boolean).join('\n');
+}
+
+function renderCard() {
+  const r = evaluate(C), t = toneOf(r.priority);
+  if ($('#peer-q').value !== C.peerQ) $('#peer-q').value = C.peerQ;
+  $('#phi-peer').innerHTML = phiBox(C.peerQ, C.peerOk, 'phi-ok-peer');
+  const phiOpen = (phiScan(C.findings).length && C.phiOk !== C.findings) || (phiScan(C.peerQ).length && C.peerOk !== C.peerQ);
+  const row = (label, val) => `<div><p class="text-xs font-extrabold uppercase text-inkMuted">${label}</p><p class="text-ink mt-1">${val}</p></div>`;
+  $('#case-card').innerHTML = `
+    <header class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b-2 border-sandDark pb-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-display font-black text-xl text-ink">Peer consultation brief</span>
+          ${phiOpen ? `<span class="pill bg-sand border border-ink text-ink">⚠️ Check identifiers</span>` : `<span class="pill bg-aqua/15 text-aquaDark border border-aqua/30">✓ De-identified</span>`}
+        </div>
+        <p class="text-xs text-inkMuted mt-1">Case <strong class="font-mono text-ink">${esc(C.id)}</strong> · Prepared ${esc(niceDate(Date.now()))} · DentoSpark</p>
+      </div>
+      <div class="px-4 py-1.5 rounded-full font-display font-black text-xs uppercase tracking-wider self-start ${t.pill}">${r.meta.emoji} ${esc(r.meta.label)}</div>
+    </header>
+    <div class="grid grid-cols-1 ${C.image || C.useSample ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-3 text-sm">
+      <div class="bg-cream p-4 rounded-2xl border border-sandDark">
+        <p class="text-xs font-extrabold uppercase text-inkMuted">Tooth &amp; cohort</p>
+        <p class="font-bold text-ink mt-1">FDI ${esc(C.tooth)} · Universal #${universal(C.tooth)}</p>
+        <p class="text-ink">${esc(toothName(C.tooth))}</p>
+        <p class="text-xs text-inkMuted mt-0.5">${esc(ageLabel(C.ageBand))}</p>
+      </div>
+      <div class="bg-cream p-4 rounded-2xl border border-sandDark">
+        <p class="text-xs font-extrabold uppercase text-inkMuted">Pulp &amp; periodontal</p>
+        <ul class="text-xs text-ink mt-1 space-y-0.5 leading-relaxed">
+          <li><strong>Pulp:</strong> ${esc(optLabel('pulp', C.pulp))}</li>
+          <li><strong>Percussion:</strong> ${esc(optLabel('percussion', C.percussion))}</li>
+          <li><strong>Probing:</strong> ${esc(optLabel('probing', C.probing))}</li>
+          <li><strong>Mobility:</strong> ${esc(optLabel('mobility', C.mobility))}</li>
+        </ul>
+      </div>
+      ${C.image || C.useSample ? `<div class="bg-ink rounded-2xl p-2 flex items-center justify-center min-h-[120px]">${C.image ? `<img src="${C.image}" alt="De-identified image" class="max-h-40 w-full object-contain rounded-xl">` : `<div class="w-full h-32">${SAMPLE_PA}</div>`}</div>` : ''}
+    </div>
+    <div class="space-y-3 text-sm">
+      ${C.findings ? `<div><p class="text-xs font-extrabold uppercase text-inkMuted">Chief findings</p><p class="text-ink mt-1 bg-sand/50 p-3.5 rounded-2xl border border-sandDark whitespace-pre-line">${esc(C.findings)}</p></div>` : ''}
+      ${C.symptoms.length ? row('Reported symptoms', esc(C.symptoms.map(s => optLabel('symptoms', s)).join(' · '))) : ''}
+      ${row('Imaging &amp; intraoral', esc(C.radiograph.length ? C.radiograph.map(s => optLabel('radiograph', s)).join(' · ') : 'None recorded'))}
+      ${row('Structure &amp; systemic', `${esc(optLabel('structure', C.structure))} · ${esc(optLabel('systemic', C.systemic))}`)}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="rounded-2xl border-2 ${t.border} p-3.5">
+          <p class="text-xs font-extrabold uppercase text-inkMuted">Risk flags</p>
+          <ul class="mt-1 space-y-1 text-ink">${r.flags.map(f => `<li class="flex gap-2"><span class="mt-1.5 w-2 h-2 rounded-full shrink-0 ${toneOf(f.priority).dot}"></span>${esc(f.text)}</li>`).join('')}</ul>
+        </div>
+        <div class="rounded-2xl border border-sandDark p-3.5">
+          <p class="text-xs font-extrabold uppercase text-inkMuted">Differentials</p>
+          <ul class="mt-1 space-y-1 text-ink list-disc pl-4">${r.differentials.map(d => `<li>${esc(d)}</li>`).join('')}</ul>
+        </div>
+      </div>
+      <div><p class="text-xs font-extrabold uppercase text-inkMuted">Suggested next steps · ${esc(r.meta.timeframe)}</p>
+        <ol class="mt-1 space-y-1 text-ink list-decimal pl-5">${r.nextSteps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>
+      ${C.attached.length ? `<div><p class="text-xs font-extrabold uppercase text-inkMuted">Reference protocols</p>
+        <div class="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-2">${C.attached.map(id => `<div class="bg-cream rounded-2xl border border-sandDark p-3"><p class="font-bold text-ink">${esc(PROTO[id].name)}</p><p class="text-xs text-inkMuted mt-0.5">Checkpoints: ${esc(PROTO[id].checkpoints.join('; '))}</p></div>`).join('')}</div></div>` : ''}
+      ${C.peerQ ? `<div class="bg-gold/15 rounded-2xl border border-gold p-3.5"><p class="text-xs font-extrabold uppercase text-goldDark">Question for reviewer</p><p class="text-ink mt-1 whitespace-pre-line">${esc(C.peerQ)}</p></div>` : ''}
+    </div>
+    <footer class="pt-3 border-t border-sandDark flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-inkMuted">
+      <span>For dental professionals only. Educational &amp; peer-reference aid; the treating licensed dentist retains full clinical responsibility.</span>
+      <span class="font-bold text-ink">DentoSpark MVP</span>
+    </footer>`;
+}
+
+function renderDentist() {
+  $$('.dstep-tab').forEach(b => {
+    const on = +b.dataset.step === ui.dStep;
+    b.classList.toggle('border-aqua', on); b.classList.toggle('bg-aqua/10', on);
+    b.classList.toggle('border-transparent', !on); b.classList.toggle('bg-sand/60', !on);
+    b.setAttribute('aria-selected', on);
+  });
+  [1, 2, 3].forEach(n => $(`#dstep-${n}`).hidden = n !== ui.dStep);
+  $('#case-id').textContent = C.id;
+  renderDraftCount();
+  if (ui.dStep === 1) renderIntake();
+  if (ui.dStep === 2) renderTriage();
+  if (ui.dStep === 3) renderCard();
+}
+function goStep(n) {
+  if (n > 1 && !subValid(2)) { ui.dStep = 1; ui.sub = 2; renderDentist(); toast('Remove possible patient identifiers from the findings first.', 'plum'); return; }
+  ui.dStep = n; renderDentist();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderDrafts() {
+  const list = Object.values(S.drafts).sort((a, b) => b.updated - a.updated);
+  $('#drafts-list').innerHTML = list.length ? list.map(d => {
+    const r = evaluate(d), t = toneOf(r.priority);
+    const armed = ui.delArm === d.id;
+    return `<div class="bg-white rounded-2xl border-2 ${d.id === C.id ? 'border-aqua' : 'border-sandDark'} p-3.5 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono font-bold text-sm text-ink">${esc(d.id)}</span>
+        <span class="pill ${t.pill}">${r.meta.emoji} ${esc(r.meta.label)}</span>
+      </div>
+      <p class="text-xs text-inkMuted">FDI ${esc(d.tooth)} · ${esc(toothName(d.tooth))} · edited ${esc(niceDate(d.updated))}</p>
+      <div class="flex gap-2">
+        <button data-action="draft-open" data-id="${esc(d.id)}" class="btn-aqua !py-2 !min-h-[40px]">${d.id === C.id ? 'Current' : 'Open'}</button>
+        <button data-action="draft-del" data-id="${esc(d.id)}" class="btn-ghost !py-2 !min-h-[40px]">${armed ? 'Tap again to delete' : 'Delete'}</button>
+      </div></div>`;
+  }).join('') : `<p class="text-sm text-inkMuted bg-white rounded-2xl p-4 border border-sandDark">No saved drafts yet. Cases save automatically as you fill them in.</p>`;
+}
+
+function handleImageFile(file) {
+  if (!file) return;
+  if (!/^image\/(jpeg|png|webp|gif|bmp)$/.test(file.type)) { toast('Please choose a JPG, PNG or WebP image. Export DICOM to an image first.', 'plum'); return; }
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    const max = 900, sc = Math.min(1, max / Math.max(img.width, img.height));
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    C.image = cv.toDataURL('image/jpeg', 0.78); C.useSample = false;
+    persistCase(); renderImageBox(); sfx('success');
+    toast('Image attached. Metadata and file name removed.', 'aqua');
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('That image could not be read.', 'plum'); };
+  img.src = url;
+}
+
+/* ------------------------------------------------------------------ *
+ * MODULE B — progression
+ * ------------------------------------------------------------------ */
+const R = D.prog.rewards;
+const rankFor = xp => [...D.prog.ranks].reverse().find(r => xp >= r.minXP) || D.prog.ranks[0];
+function bumpStat(k, v, mode = 'add') {
+  S.stats[k] = mode === 'max' ? Math.max(S.stats[k] || 0, v) : (S.stats[k] || 0) + v;
+}
+function addTopic(topic, pts) {
+  if (!topic) return;
+  S.topics[topic] = Math.min(D.prog.topicMasteryTarget, (S.topics[topic] || 0) + pts);
+}
+function checkBadges() {
+  D.prog.badges.forEach(b => {
+    if (!S.badges.includes(b.id) && (S.stats[b.stat] || 0) >= b.gte) {
+      S.badges.push(b.id);
+      setTimeout(() => { toast(`${b.emoji} Badge unlocked: ${b.label}`, 'gold'); sfx('fanfare'); }, 450);
+    }
+  });
+}
+function awardXP(points, reason, evt, variant = 'gold') {
+  const today = dayStr();
+  if (S.lastStudyDay !== today) {
+    S.streak = S.lastStudyDay === yesterdayStr() ? S.streak + 1 : 1;
+    S.lastStudyDay = today;
+    if (S.streak > 1) setTimeout(() => toast(`🔥 ${S.streak}-day streak!`, 'gold'), 300);
+  }
+  if (S.todayDate !== today) { S.todayDate = today; S.todayXP = 0; }
+  const before = rankFor(S.xp), goalBefore = S.todayXP >= D.prog.dailyGoalXP;
+  S.xp += points; S.todayXP += points; S.stats.streak = S.streak;
+  const after = rankFor(S.xp);
+  if (after.name !== before.name) setTimeout(() => { confetti(); sfx('fanfare'); toast(`${after.emoji} Rank up: ${after.name}!`, 'gold'); }, 250);
+  if (!goalBefore && S.todayXP >= D.prog.dailyGoalXP) setTimeout(() => { confetti(); toast('🏆 Daily goal reached!', 'aqua'); }, 600);
+  checkBadges(); save(); renderHUD();
+  anim($('#hud-xp-card'), 'animate-pop');
+  burst(`+${points} XP · ${reason}`, evt, variant);
+}
+function renderHUD() {
+  const rank = rankFor(S.xp), idx = D.prog.ranks.indexOf(rank), next = D.prog.ranks[idx + 1];
+  $('#hud-streak').textContent = S.streak;
+  $('#hud-xp').textContent = S.xp;
+  $('#hud-rank').textContent = rank.name;
+  $('#hud-rank-emoji').textContent = rank.emoji;
+  const goal = D.prog.dailyGoalXP, today = S.todayDate === dayStr() ? S.todayXP : 0;
+  const pct = Math.min(100, Math.round(today / goal * 100));
+  $('#hud-today').textContent = today; $('#hud-goal').textContent = goal;
+  $('#hud-goal-pct').textContent = pct; $('#hud-goal-bar').style.width = `${pct}%`;
+  $('#hud-next-rank').textContent = next ? `${next.minXP - S.xp} XP to ${next.name} ${next.emoji}` : 'Top rank reached ✨';
+  const target = D.prog.topicMasteryTarget;
+  $('#hud-topics').innerHTML = D.cards.topics.map(t => {
+    const p = Math.round((S.topics[t] || 0) / target * 100);
+    return `<div><div class="flex justify-between text-xs font-bold text-ink mb-1"><span>${esc(t)}</span><span class="text-aquaDark">${p}%</span></div>
+      <div class="h-2.5 bg-sand rounded-full overflow-hidden"><div class="h-full rounded-full ${p >= 100 ? 'shimmer' : 'bg-aqua'} transition-all duration-500" style="width:${p}%"></div></div></div>`;
+  }).join('');
+  $('#hud-badges').innerHTML = D.prog.badges.map(b => {
+    const got = S.badges.includes(b.id);
+    return `<div class="rounded-2xl border-2 p-2 text-center ${got ? 'border-gold bg-gold/15' : 'border-sandDark bg-cream opacity-50 grayscale'}" title="${esc(b.description)}">
+      <div class="text-2xl" aria-hidden="true">${b.emoji}</div><p class="text-[11px] font-extrabold text-ink leading-tight mt-0.5">${esc(b.label)}</p>
+      <p class="sr-only">${got ? 'Earned' : 'Locked'}: ${esc(b.description)}</p></div>`;
+  }).join('');
+  $('#hud-badge-count').textContent = `${S.badges.length}/${D.prog.badges.length}`;
+}
+
+/* ------------------------------------------------------------------ *
+ * Student tabs
+ * ------------------------------------------------------------------ */
+let sTab = 'decks';
+function setStudentTab(tab, quiet) {
+  if (sTab === 'anatomy' && tab !== 'anatomy') ttStop(true);
+  sTab = tab;
+  if (!quiet) sfx('pop');
+  ['decks', 'anatomy', 'detective', 'match'].forEach(t => {
+    const v = $(`#view-${t}`); v.hidden = t !== tab;
+    if (t === tab) anim(v, 'animate-pop');
+  });
+  $$('.stab').forEach(b => {
+    const on = b.dataset.tab === tab;
+    b.classList.toggle('border-aqua', on); b.classList.toggle('border-transparent', !on);
+    b.setAttribute('aria-selected', on);
+  });
+  if (tab === 'match' && !m.started) mInit();
+}
+
+/* ------------------------------------------------------------------ *
+ * Flashcards
+ * ------------------------------------------------------------------ */
+const fc = { list: [], i: 0, flipped: false };
+function fcFilter() {
+  const t = S.deckFilter;
+  fc.list = t === 'all' ? D.cards.cards : D.cards.cards.filter(c => c.topic === t);
+  fc.i = 0; fc.flipped = false; fcRender();
+}
+function fcRender() {
+  const total = D.cards.cards.length;
+  $('#deck-filter').innerHTML = `<option value="all">All topics (${total})</option>` + D.cards.topics.map(t => {
+    const n = D.cards.cards.filter(c => c.topic === t).length;
+    const done = D.cards.cards.filter(c => c.topic === t && S.mastered.includes(c.id)).length;
+    return `<option value="${esc(t)}" ${S.deckFilter === t ? 'selected' : ''}>${esc(t)} (${done}/${n})</option>`;
+  }).join('');
+  const inView = fc.list.filter(c => S.mastered.includes(c.id)).length;
+  $('#deck-pill').textContent = `${inView} / ${fc.list.length} mastered`;
+  const c = fc.list[fc.i];
+  if (!c) return;
+  $('#fc').classList.toggle('is-flipped', fc.flipped);
+  $('#fc-topic').textContent = c.topic;
+  $('#fc-count').textContent = `${fc.i + 1} / ${fc.list.length}`;
+  $('#fc-q').textContent = c.question;
+  $('#fc-a').textContent = c.answer;
+  $('#fc-p').textContent = `Clinical pearl: ${c.pearl}`;
+  $('#fc-status').textContent = S.mastered.includes(c.id) ? '✓ Mastered' : `+${R.flashcardMastered} XP ready`;
+}
+function fcFlip() { sfx('pop'); fc.flipped = !fc.flipped; $('#fc').classList.toggle('is-flipped', fc.flipped); }
+function fcStep(dir) { fc.flipped = false; fc.i = (fc.i + dir + fc.list.length) % fc.list.length; fcRender(); }
+function fcGot(evt) {
+  const c = fc.list[fc.i];
+  if (!S.mastered.includes(c.id)) {
+    S.mastered.push(c.id); S.stats.cardsMastered = S.mastered.length; addTopic(c.topic, 4);
+    sfx('success'); awardXP(R.flashcardMastered, 'Pearl mastered', evt, 'aqua');
+    if (!S.deckBonus && S.mastered.length >= D.cards.cards.length) {
+      S.deckBonus = true; bumpStat('decksCompleted', 1); confetti(); sfx('fanfare');
+      setTimeout(() => awardXP(R.deckComplete, 'Full deck mastered!', null, 'gold'), 500);
+    }
+  } else { sfx('pop'); burst('Already mastered ✓', evt, 'plum'); }
+  fcStep(1);
+}
+
+/* ------------------------------------------------------------------ *
+ * Game 1 — Anatomy & Tooth Tap
+ * ------------------------------------------------------------------ */
+const A = D.anatomy;
+const tt = { timer: null, left: A.roundSeconds, score: 0, lives: A.lives, combo: 1, target: null, running: false, lastKey: '' };
+function buildArch() {
+  const W = { 1: 26, 2: 22, 3: 24, 4: 23, 5: 23, 6: 31, 7: 29, 8: 27 };
+  const total = Object.values(W).reduce((a, b) => a + b, 0) + 8 * 3;
+  const cx = 240, rx = 196, ry = 158, span = 84 * Math.PI / 180;
+  const place = (fdi, upper) => {
+    const n = +fdi[1], q = +fdi[0];
+    let cum = 0; for (let k = 1; k < n; k++) cum += W[k] + 3;
+    const th = span * (cum + W[n] / 2 + 1.5) / total;
+    const side = (q === 1 || q === 4) ? -1 : 1;
+    const ang = side * th;
+    const x = cx + rx * Math.sin(ang);
+    const y = upper ? 196 - ry * Math.cos(ang) : 224 + ry * Math.cos(ang);
+    const rot = (upper ? ang : -ang) * 180 / Math.PI;
+    const w = W[n], h = n >= 6 ? 36 : 32;
+    return `<g class="tooth" data-action="tt-tap" data-val="${fdi}" role="button" tabindex="0" aria-label="Tooth ${fdi}">
+      <rect class="tooth-shape" id="t-${fdi}" x="${(x - w / 2).toFixed(1)}" y="${(y - h / 2).toFixed(1)}" width="${w}" height="${h}" rx="${n >= 6 ? 10 : 8}" fill="#FFFFFF" stroke="#4A1942" stroke-width="2.2" transform="rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})"/>
+      <text class="tooth-label" x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="900" fill="#4A1942" pointer-events="none">${fdi}</text></g>`;
+  };
+  $('#arch').innerHTML = `
+    <text x="240" y="16" text-anchor="middle" fill="#734B6C" font-size="11" font-weight="800">MAXILLARY ARCH</text>
+    <text x="30" y="210" fill="#734B6C" font-size="10" font-weight="800">Patient's right</text>
+    <text x="450" y="210" text-anchor="end" fill="#734B6C" font-size="10" font-weight="800">Patient's left</text>
+    <line x1="40" y1="210" x2="440" y2="210" stroke="#D4AF6A" stroke-width="2" stroke-dasharray="5 5" opacity=".0"/>
+    <line x1="240" y1="40" x2="240" y2="380" stroke="#E6D4D1" stroke-width="2" stroke-dasharray="4 6"/>
+    <path d="M150 140 Q240 96 330 140" stroke="#E6D4D1" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M160 282 Q240 318 320 282" stroke="#E6D4D1" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${VIEW_UPPER.map(t => place(t, true)).join('')}
+    ${VIEW_LOWER.map(t => place(t, false)).join('')}
+    <text x="240" y="414" text-anchor="middle" fill="#734B6C" font-size="11" font-weight="800">MANDIBULAR ARCH</text>`;
+}
+function ttHUD() {
+  $('#tt-hearts').textContent = '❤️'.repeat(tt.lives) + '🤍'.repeat(Math.max(0, A.lives - tt.lives));
+  const b = $('#tt-combo');
+  b.textContent = `${tt.combo}x combo`;
+  b.className = `pill ${tt.combo >= A.maxCombo ? 'bg-aqua text-white animate-pop' : 'bg-gold text-ink'}`;
+  $('#tt-score').textContent = tt.score;
+  $('#tt-time').textContent = tt.left;
+  $('#tt-ring').style.strokeDashoffset = (88 * (1 - tt.left / A.roundSeconds)).toFixed(1);
+}
+function ttNext() {
+  let t;
+  for (let tries = 0; tries < 6; tries++) {
+    const r = Math.random();
+    if (r < 0.35) { const f = pick(A.numberPromptTeeth); t = { key: 'f' + f, text: `Tap FDI tooth ${f}`, answers: [f], topic: 'Tooth Morphology' }; }
+    else if (r < 0.6) { const f = pick(A.numberPromptTeeth); t = { key: 'u' + f, text: `Tap Universal tooth #${universal(f)}`, answers: [f], topic: 'Tooth Morphology' }; }
+    else { const l = pick(A.landmarkPrompts); t = { key: 'l' + l.prompt, text: l.prompt, answers: l.answers, topic: l.topic }; }
+    if (t.key !== tt.lastKey) break;
+  }
+  tt.target = t; tt.lastKey = t.key;
+  $('#tt-prompt').textContent = t.text;
+  anim($('#tt-prompt'), 'animate-pop');
+}
+function ttStart() {
+  clearInterval(tt.timer);
+  Object.assign(tt, { left: A.roundSeconds, score: 0, lives: A.lives, combo: 1, running: true });
+  $('#arch').classList.toggle('hide-labels', $('#tt-expert').checked);
+  ttHUD(); ttNext(); sfx('pop');
+  tt.timer = setInterval(() => { tt.left--; ttHUD(); if (tt.left <= 0) ttEnd('⏱️ Time\'s up!'); }, 1000);
+}
+function ttStop(silent) {
+  clearInterval(tt.timer); tt.timer = null; tt.running = false;
+  $('#arch').classList.remove('hide-labels');
+  if (silent) $('#tt-prompt').textContent = 'Press Start to begin a 45-second sprint.';
+}
+function ttEnd(reason) {
+  ttStop();
+  $('#tt-prompt').textContent = `${reason} Final score: ${tt.score} pts. Press Start to play again.`;
+  bumpStat('bestToothTap', tt.score, 'max');
+  if (tt.score >= 60) { confetti(); sfx('fanfare'); }
+  if (tt.score > 0) awardXP(Math.min(R.toothTapMax, Math.max(R.toothTapMin, Math.round(tt.score / 3))), 'Arch sprint', null, 'aqua');
+  else { checkBadges(); save(); }
+}
+function flash(fdi, color, ms) {
+  const el = $(`#t-${fdi}`); if (!el) return;
+  el.setAttribute('fill', color); setTimeout(() => el.setAttribute('fill', '#FFFFFF'), ms);
+}
+function ttTap(fdi, evt) {
+  if (!tt.running) { ttStart(); return; }
+  if (tt.target.answers.includes(fdi)) {
+    const gained = Math.round(A.pointsPerHit * tt.combo * ($('#tt-expert').checked ? 1.5 : 1));
+    tt.score += gained; sfx('success'); flash(fdi, '#12B5C9', 380);
+    burst(`+${gained} (${tt.combo}x)`, evt, tt.combo >= A.maxCombo ? 'plum' : 'aqua');
+    addTopic(tt.target.topic, 1);
+    tt.combo = Math.min(A.maxCombo, tt.combo + 1);
+    bumpStat('maxCombo', tt.combo, 'max');
+    ttHUD(); ttNext();
+  } else {
+    sfx('error'); tt.combo = 1; tt.lives = Math.max(0, tt.lives - 1);
+    flash(fdi, '#4A1942', 600);
+    tt.target.answers.forEach(a => flash(a, '#D4AF6A', 900));
+    anim($('#tt-prompt-box'), 'animate-shake');
+    ttHUD();
+    if (tt.lives === 0) ttEnd('💔 Out of hearts!');
+    else toast(`That's ${fdi} (Universal #${universal(fdi)}). The gold tooth was the answer.`, 'plum');
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Game 2 — Diagnosis Detective
+ * ------------------------------------------------------------------ */
+const det = { revealed: 1, misses: 0, wrong: [], solved: false };
+const CLUE_LABELS = ['Chief complaint', 'Pulp & clinical tests', 'Radiograph & signs'];
+const detCase = () => D.detective.cases[S.detIdx % D.detective.cases.length];
+const detReward = () => Math.max(R.detectiveMin, R.detectiveMaster - R.detectivePerClue * (det.revealed - 1) - R.detectivePerMiss * det.misses);
+function detRender() {
+  const c = detCase();
+  const master = det.revealed === 1 && det.misses === 0;
+  $('#det-reward').textContent = master ? `👑 Master bonus +${R.detectiveMaster} XP` : `🔎 Reward +${detReward()} XP`;
+  $('#det-reward').className = `pill ${master ? 'bg-gold text-ink' : 'bg-aqua/15 text-aquaDark'}`;
+  $('#det-progress').textContent = `Case ${(S.detIdx % D.detective.cases.length) + 1} of ${D.detective.cases.length} · ${c.topic}`;
+  $('#det-clues').innerHTML = c.clues.map((txt, i) => {
+    const n = i + 1, open = n <= det.revealed || det.solved;
+    if (open) return `<div class="rounded-3xl p-5 border-2 ${n === 1 ? 'border-aqua/50 bg-sand/80' : 'border-gold bg-sand/80'} space-y-2 ${n === det.revealed && n > 1 ? 'animate-pop' : ''}">
+      <span class="pill ${n === 1 ? 'bg-aqua text-white' : 'bg-gold text-ink'}">Clue ${n} · ${CLUE_LABELS[i]}</span>
+      <p class="font-semibold text-sm text-ink leading-relaxed">${esc(txt)}</p></div>`;
+    const canReveal = n === det.revealed + 1;
+    return `<div class="rounded-3xl p-5 border-2 border-dashed border-sandDark bg-cream flex flex-col justify-between gap-3">
+      <div class="flex items-center justify-between"><span class="pill bg-ink/10 text-ink">Clue ${n} · ${CLUE_LABELS[i]}</span><span class="text-[11px] font-bold text-inkMuted">🔒 Locked</span></div>
+      <button data-action="det-reveal" class="btn-ghost w-full" ${canReveal ? '' : 'disabled'}>${canReveal ? `🔓 Reveal (−${R.detectivePerClue} XP)` : 'Reveal the previous clue first'}</button></div>`;
+  }).join('');
+  $('#det-options').innerHTML = c.options.map((o, i) => {
+    const wrong = det.wrong.includes(i), right = det.solved && i === c.correct;
+    return `<button data-action="det-answer" data-i="${i}" ${wrong || (det.solved && !right) ? 'disabled' : ''} ${right ? 'aria-disabled="true" data-done="1"' : ''}
+      class="btn-tactile text-left p-4 min-h-[56px] rounded-2xl border-2 font-semibold text-sm text-ink ${right ? 'bg-aqua/15 border-aqua' : wrong ? 'bg-sand border-ink/40 line-through' : 'bg-cream hover:bg-sand border-sandDark'}">
+      <span class="font-display font-black text-aquaDark mr-2">${String.fromCharCode(65 + i)}.</span>${esc(o)}</button>`;
+  }).join('');
+}
+function detReset() { Object.assign(det, { revealed: 1, misses: 0, wrong: [], solved: false }); $('#det-feedback').hidden = true; detRender(); }
+function detAnswer(i, evt) {
+  const c = detCase(), fb = $('#det-feedback');
+  fb.hidden = false;
+  if (i === c.correct) {
+    const isMaster = det.revealed === 1 && det.misses === 0, xp = isMaster ? R.detectiveMaster : detReward();
+    det.solved = true; sfx(isMaster ? 'fanfare' : 'success'); if (isMaster) { confetti(); bumpStat('masterSolves', 1); }
+    bumpStat('casesSolved', 1); addTopic(c.topic, 3);
+    fb.className = 'rounded-3xl p-5 border-2 border-aqua bg-aqua/10 text-sm text-ink flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-pop';
+    fb.innerHTML = `<div class="space-y-1"><div class="flex flex-wrap items-center gap-2"><strong class="text-aquaDark font-display text-base">✓ Diagnosis confirmed</strong>${isMaster ? `<span class="pill bg-gold text-ink">👑 Master Detective</span>` : ''}</div>
+      <p class="leading-relaxed">${esc(c.rationale)}</p></div>
+      <button data-action="det-next" class="btn-plum shrink-0">Next case →</button>`;
+    detRender();
+    awardXP(xp, isMaster ? 'Master Detective!' : 'Case solved', evt, isMaster ? 'gold' : 'aqua');
+  } else {
+    sfx('error'); det.misses++; det.wrong.push(i);
+    fb.className = 'rounded-3xl p-4 border-2 border-ink bg-sand text-sm text-ink animate-pop';
+    fb.innerHTML = `<strong class="font-display">✕ Not quite.</strong> ${det.revealed < 3 ? 'Unlock the next clue or re-read the thermal and vitality findings.' : 'Re-read all three clues: which finding rules each option in or out?'}`;
+    detRender();
+    anim($(`[data-action="det-answer"][data-i="${i}"]`), 'animate-shake');
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Game 3 — Instrument & Material Match
+ * ------------------------------------------------------------------ */
+const m = { started: false, sel: null, matched: new Set(), streak: 0, mistakes: 0, t0: 0, timer: null };
+const mDeck = () => D.match.decks[S.matchDeck % D.match.decks.length];
+function mInit() {
+  const deck = mDeck();
+  Object.assign(m, { started: true, sel: null, matched: new Set(), streak: 0, mistakes: 0, t0: performance.now() });
+  $('#m-deck-name').textContent = `Deck ${(S.matchDeck % D.match.decks.length) + 1}/${D.match.decks.length}: ${deck.name}`;
+  $('#m-streak').textContent = '⚡ Streak 0';
+  $('#m-summary').hidden = true;
+  clearInterval(m.timer);
+  m.timer = setInterval(() => $('#m-time').textContent = ((performance.now() - m.t0) / 1000).toFixed(1), 100);
+  $('#m-left').innerHTML = shuffle(deck.pairs).map(p => `<button data-action="m-left" data-id="${esc(p.id)}" id="ml-${esc(p.id)}" class="m-l btn-tactile w-full text-left p-4 min-h-[56px] rounded-2xl bg-cream border-2 border-sandDark font-display font-extrabold text-sm text-ink hover:border-aqua">🔧 ${esc(p.item)}</button>`).join('');
+  $('#m-right').innerHTML = shuffle(deck.pairs).map(p => `<button data-action="m-right" data-id="${esc(p.id)}" id="mr-${esc(p.id)}" class="m-r btn-tactile w-full text-left p-4 min-h-[56px] rounded-2xl bg-sand/75 border-2 border-sandDark font-semibold text-sm text-ink hover:border-gold">${esc(p.use)}</button>`).join('');
+}
+function mLeft(id) {
+  if (m.matched.has(id)) return;
+  sfx('pop'); m.sel = id;
+  $$('.m-l').forEach(b => {
+    if (m.matched.has(b.dataset.id)) return;
+    const on = b.dataset.id === id;
+    b.classList.toggle('bg-aqua/15', on); b.classList.toggle('border-aqua', on);
+    b.classList.toggle('bg-cream', !on); b.classList.toggle('border-sandDark', !on);
+  });
+}
+function mRight(id, evt) {
+  if (m.matched.has(id)) return;
+  if (!m.sel) { toast('Tap an instrument or material on the left first.', 'gold'); return; }
+  const deck = mDeck();
+  if (m.sel === id) {
+    m.matched.add(id); m.streak++;
+    $('#m-streak').textContent = `⚡ Streak ${m.streak}`;
+    anim($('#m-streak'), 'animate-pop');
+    ['#ml-', '#mr-'].forEach(pfx => { const el = $(pfx + CSS.escape(id)); el.className = 'w-full text-left p-4 min-h-[56px] rounded-2xl bg-aqua text-white border-2 border-aqua font-semibold text-sm animate-pop pointer-events-none'; el.setAttribute('aria-disabled', 'true'); });
+    const pair = deck.pairs.find(p => p.id === id);
+    addTopic(pair.topic, 1); sfx('success');
+    const mult = Math.min(3, m.streak);
+    m.sel = null;
+    awardXP(R.matchPair * mult, mult > 1 ? `Snap ×${mult}` : 'Snap match', evt, mult >= 3 ? 'plum' : 'aqua');
+    if (m.matched.size === deck.pairs.length) {
+      clearInterval(m.timer);
+      const secs = ((performance.now() - m.t0) / 1000).toFixed(1), flawless = m.mistakes === 0;
+      const bonus = flawless ? R.matchRoundFlawless : R.matchRound;
+      if (flawless) bumpStat('flawlessRounds', 1);
+      confetti(); sfx('fanfare');
+      $('#m-sum-title').textContent = flawless ? `Flawless ${deck.pairs.length}/${deck.pairs.length} streak!` : 'Round complete!';
+      $('#m-sum-stats').textContent = `Cleared in ${secs}s · Mistakes: ${m.mistakes} · +${bonus} XP round bonus`;
+      $('#m-summary').hidden = false;
+      setTimeout(() => awardXP(bonus, 'Round cleared', null, 'gold'), 450);
+    }
+  } else {
+    sfx('error'); m.streak = 0; m.mistakes++;
+    $('#m-streak').textContent = '⚡ Streak 0';
+    const el = $('#mr-' + CSS.escape(id));
+    el.classList.add('border-ink', 'bg-gold/20'); anim(el, 'animate-shake');
+    setTimeout(() => el.classList.remove('border-ink', 'bg-gold/20'), 450);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Modes & routing (#dentist / #student)
+ * ------------------------------------------------------------------ */
+function setMode(mode, quiet) {
+  if (mode !== 'dentist' && mode !== 'student') mode = 'dentist';
+  S.mode = mode; save();
+  $('#module-dentist').hidden = mode !== 'dentist';
+  $('#module-student').hidden = mode !== 'student';
+  const on = 'bg-aqua text-white shadow-sm', off = 'text-inkMuted hover:text-ink';
+  $('#mode-dentist').className = $('#mode-dentist').className.replace(/bg-aqua text-white shadow-sm|text-inkMuted hover:text-ink/g, '').trim() + ' ' + (mode === 'dentist' ? on : off);
+  $('#mode-student').className = $('#mode-student').className.replace(/bg-aqua text-white shadow-sm|text-inkMuted hover:text-ink/g, '').trim() + ' ' + (mode === 'student' ? on : off);
+  $('#mode-dentist').setAttribute('aria-pressed', mode === 'dentist');
+  $('#mode-student').setAttribute('aria-pressed', mode === 'student');
+  if (mode !== 'student') ttStop(true);
+  if (location.hash !== '#' + mode) { try { history.replaceState(null, '', '#' + mode); } catch (e) { /* sandboxed */ } }
+  if (mode === 'student') { renderHUD(); if (!quiet) sfx('pop'); }
+  else renderDentist();
+}
+window.addEventListener('hashchange', () => setMode(location.hash.slice(1)));
+
+/* ------------------------------------------------------------------ *
+ * Events (delegated)
+ * ------------------------------------------------------------------ */
+const actions = {
+  'mode': el => setMode(el.dataset.mode),
+  'sound': () => { S.sound = !S.sound; save(); renderSound(); sfx('pop'); },
+  'gate-ok': () => { S.ack = true; save(); $('#gate').hidden = true; sfx('success'); },
+
+  'dstep': el => goStep(+el.dataset.step),
+  'sub-prev': () => { ui.sub = Math.max(1, ui.sub - 1); renderIntake(); },
+  'sub-next': () => {
+    if (!subValid(ui.sub)) return;
+    if (ui.sub < 4) { ui.sub++; renderIntake(); sfx('pop'); $('#dstep-1').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else { goStep(2); sfx('success'); toast('Rule-based triage complete', 'aqua'); }
+  },
+  'tooth': el => { C.tooth = el.dataset.val; persistCase(); renderToothPicker(); sfx('pop'); },
+  'opt': el => {
+    const f = el.dataset.field, v = el.dataset.val;
+    if (f !== 'ageBand' && F[f].multi) {
+      const set = new Set(C[f]);
+      set.has(v) ? set.delete(v) : set.add(v);
+      // "normal" / "asymptomatic" are exclusive with other selections
+      const exclusive = { radiograph: 'normal', symptoms: 'asymptomatic' }[f];
+      if (exclusive) { if (v === exclusive && set.has(v)) { set.clear(); set.add(v); } else if (v !== exclusive) set.delete(exclusive); }
+      C[f] = [...set];
+    } else C[f] = v;
+    persistCase(); renderOptGroup(f); sfx('pop');
+  },
+  'phi-ok-findings': () => { C.phiOk = C.findings; persistCase(); renderPhiFindings(); },
+  'phi-ok-peer': () => { C.peerOk = C.peerQ; persistCase(); renderCard(); },
+  'img-sample': () => { C.useSample = true; C.image = null; persistCase(); renderImageBox(); sfx('pop'); },
+  'img-remove': () => { C.useSample = false; C.image = null; persistCase(); renderImageBox(); },
+
+  'proto-pick': el => { ui.protoSel = el.dataset.id; ui.protoView = 'single'; renderProtocols(); sfx('pop'); },
+  'proto-view': el => { ui.protoView = el.dataset.view; renderProtocols(); sfx('pop'); },
+  'proto-attach': el => {
+    const id = el.dataset.id;
+    C.attached = C.attached.includes(id) ? C.attached.filter(x => x !== id) : [...C.attached, id];
+    persistCase(); renderProtocols(); sfx('pop');
+  },
+
+  'card-copy': async () => { (await copyText(caseSummaryText())) ? toast('De-identified summary copied', 'aqua') : toast('Copy was blocked by the browser. Select the card text manually.', 'plum'); },
+  'card-share': async () => {
+    const text = caseSummaryText();
+    if (navigator.share) { try { await navigator.share({ title: `DentoSpark case ${C.id}`, text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    (await copyText(text)) ? toast('Sharing isn\'t available here, so the summary was copied. Paste it into your message or email.', 'aqua') : toast('Sharing was blocked by the browser.', 'plum');
+  },
+  'card-print': () => {
+    let printed = false;
+    const mark = () => { printed = true; };
+    window.addEventListener('afterprint', mark, { once: true });
+    try { window.print(); } catch (e) { /* blocked */ }
+    setTimeout(() => { if (!printed) toast('If no print dialog opened, this preview blocks printing. Try your browser menu: Print, then Save as PDF.', 'plum'); }, 700);
+  },
+
+  'case-new': () => {
+    persistCase(); C = newCase(); S.currentCaseId = C.id; ui.dStep = 1; ui.sub = 1; ui.protoSel = null;
+    $('#findings').value = ''; $('#peer-q').value = '';
+    persistCase(); renderDentist(); toast(`New anonymous case ${C.id}`, 'aqua');
+  },
+  'drafts-open': () => { ui.delArm = null; renderDrafts(); $('#drafts').hidden = false; },
+  'drafts-close': () => { $('#drafts').hidden = true; },
+  'draft-open': el => {
+    const d = S.drafts[el.dataset.id]; if (!d) return;
+    C = Object.assign(clone(D.intake.defaults), { attached: [], peerQ: '', peerOk: '', phiOk: '' }, d);
+    S.currentCaseId = C.id; save(); ui.dStep = 1; ui.sub = 1; ui.protoSel = null;
+    $('#drafts').hidden = true; renderDentist(); toast(`Opened ${C.id}`, 'aqua');
+  },
+  'draft-del': el => {
+    const id = el.dataset.id;
+    if (ui.delArm !== id) { ui.delArm = id; renderDrafts(); return; }
+    delete S.drafts[id]; ui.delArm = null;
+    if (id === C.id) { C = newCase(); S.currentCaseId = C.id; ui.dStep = 1; ui.sub = 1; $('#findings').value = ''; $('#peer-q').value = ''; }
+    save(); renderDrafts(); renderDentist(); toast('Draft deleted', 'plum');
+  },
+
+  'stab': el => setStudentTab(el.dataset.tab),
+  'fc-flip': () => fcFlip(),
+  'fc-prev': () => { sfx('pop'); fcStep(-1); },
+  'fc-again': () => { sfx('pop'); fcStep(1); },
+  'fc-got': (el, e) => fcGot(e),
+  'tt-start': () => ttStart(),
+  'tt-tap': (el, e) => ttTap(el.dataset.val, e),
+  'det-reveal': () => { if (det.revealed < 3) { det.revealed++; sfx('pop'); detRender(); } },
+  'det-answer': (el, e) => detAnswer(+el.dataset.i, e),
+  'det-next': () => { S.detIdx = (S.detIdx + 1) % D.detective.cases.length; save(); sfx('pop'); detReset(); },
+  'm-left': el => mLeft(el.dataset.id),
+  'm-right': (el, e) => mRight(el.dataset.id, e),
+  'm-next': () => { S.matchDeck = (S.matchDeck + 1) % D.match.decks.length; save(); sfx('pop'); mInit(); },
+  'progress-reset': el => {
+    if (el.dataset.armed !== '1') { el.dataset.armed = '1'; el.textContent = 'Tap again to erase XP, streak, badges and mastery'; setTimeout(() => { el.dataset.armed = ''; el.textContent = 'Reset study progress'; }, 4000); return; }
+    Object.assign(S, { xp: 0, streak: 0, lastStudyDay: null, todayXP: 0, mastered: [], deckBonus: false, topics: {}, stats: {}, badges: [], detIdx: 0, matchDeck: 0 });
+    save(); el.dataset.armed = ''; el.textContent = 'Reset study progress';
+    renderHUD(); fcFilter(); detReset(); mInit(); toast('Study progress reset', 'plum');
+  }
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el || el.disabled || el.dataset.done) return;
+  const fn = actions[el.dataset.action];
+  if (fn) fn(el, e);
+});
+document.addEventListener('keydown', e => {
+  const el = e.target.closest && e.target.closest('[data-action]');
+  if (el && (e.key === 'Enter' || e.key === ' ') && (el.tagName === 'DIV' || el.tagName === 'g')) {
+    e.preventDefault(); const r = el.getBoundingClientRect();
+    actions[el.dataset.action](el, { clientX: r.left + r.width / 2, clientY: r.top });
+    return;
+  }
+  if (e.key === 'Escape' && !$('#drafts').hidden) $('#drafts').hidden = true;
+  if (S.mode === 'student' && sTab === 'decks' && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !el) {
+    if (e.key === ' ') { e.preventDefault(); fcFlip(); }
+    if (e.key === 'ArrowRight') fcStep(1);
+    if (e.key === 'ArrowLeft') fcStep(-1);
+  }
+});
+$('#drafts').addEventListener('click', e => { if (e.target.id === 'drafts') $('#drafts').hidden = true; });
+$('#findings').addEventListener('input', e => { C.findings = e.target.value; persistCase(true); renderPhiFindings(); });
+$('#peer-q').addEventListener('input', e => {
+  C.peerQ = e.target.value; persistCase(true);
+  $('#phi-peer').innerHTML = phiBox(C.peerQ, C.peerOk, 'phi-ok-peer');
+  clearTimeout(window.__cardT); window.__cardT = setTimeout(renderCard, 350);
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'img-ack') { C.imageAck = e.target.checked; persistCase(); renderImageBox(); }
+  if (e.target.id === 'img-input') handleImageFile(e.target.files[0]);
+  if (e.target.id === 'deck-filter') { S.deckFilter = e.target.value; save(); fcFilter(); }
+  if (e.target.id === 'cmp-a') { ui.cmpA = e.target.value; renderProtocols(); }
+  if (e.target.id === 'cmp-b') { ui.cmpB = e.target.value; renderProtocols(); }
+  if (e.target.id === 'tt-expert' && tt.running) $('#arch').classList.toggle('hide-labels', e.target.checked);
+});
+
+/* ------------------------------------------------------------------ *
+ * Boot
+ * ------------------------------------------------------------------ */
+loadCase(); save();
+renderSound();
+buildArch(); ttHUD();
+fcFilter(); detReset();
+setStudentTab('decks', true);
+setMode(location.hash.slice(1) || S.mode, true);
+$('#gate').hidden = !!S.ack;
+})();
+</script>
+<script>
+/* PWA: install button, offline service worker, update prompt */
+(() => {
+  'use strict';
+  const btn = document.getElementById('install-btn');
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let deferred = null;
+
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!standalone) btn.hidden = false; });
+  if (ios && !standalone) btn.hidden = false;
+  btn.addEventListener('click', async () => {
+    if (deferred) {
+      deferred.prompt();
+      try { await deferred.userChoice; } catch (e) { /* ignore */ }
+      deferred = null; btn.hidden = true;
+    } else if (ios) {
+      document.getElementById('ios-install').hidden = false;
+    }
+  });
+  document.getElementById('ios-close').addEventListener('click', () => { document.getElementById('ios-install').hidden = true; });
+  window.addEventListener('appinstalled', () => { btn.hidden = true; });
+
+  if (!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      const offer = worker => {
+        document.getElementById('update-bar').hidden = false;
+        document.getElementById('update-go').onclick = () => worker.postMessage('skipWaiting');
+      };
+      if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const w = reg.installing;
+        if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w); });
+      });
+      // Check for a new version when the app comes back to the foreground
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(() => { /* offline support unavailable; app still works online */ });
+
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloading) { reloading = true; location.reload(); } });
+
+    // Ask the browser not to evict saved drafts and progress
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  });
+})();
+</script>
+</body>
+</html>
